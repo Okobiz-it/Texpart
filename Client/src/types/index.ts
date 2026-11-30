@@ -3,9 +3,7 @@ export type JobDivision =
   | "garments-accessories"
   | "packaging-solutions"
   | "packaging"
-  | "promotional-products"
-  | "private-jobs"
-  | "commercial-jobs";
+  | "promotional-products";
 
 export interface Product {
   id: string;

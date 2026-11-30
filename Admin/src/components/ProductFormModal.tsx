@@ -19,7 +19,7 @@ export default function ProductFormModal({
   isOpen,
   onClose,
   onSaved,
-  initialDivision = "private-jobs",
+  initialDivision = "commercial-printing",
   editingProduct,
 }: ProductFormModalProps) {
   const [name, setName] = useState("");
@@ -143,7 +143,13 @@ export default function ProductFormModal({
                 {editingProduct ? `Edit Product: ${editingProduct.name}` : "Create New Product"}
               </h3>
               <p className="text-[11px] text-blue-100 font-light">
-                {division === "private-jobs" ? "Private Jobs Division" : "Commercial Jobs Division"}
+                {division === "commercial-printing"
+                  ? "Commercial Printing Division"
+                  : division === "garments-accessories"
+                  ? "Garments Accessories Division"
+                  : division === "packaging-solutions"
+                  ? "Packaging Solutions Division"
+                  : "Promotional Products Division"}
               </p>
             </div>
           </div>
@@ -211,8 +217,6 @@ export default function ProductFormModal({
                   <option value="garments-accessories">Garments Accessories</option>
                   <option value="packaging-solutions">Packaging</option>
                   <option value="promotional-products">Promotional Products</option>
-                  <option value="private-jobs">Private Jobs (Legacy)</option>
-                  <option value="commercial-jobs">Commercial Jobs (Legacy)</option>
                 </select>
               </div>
 

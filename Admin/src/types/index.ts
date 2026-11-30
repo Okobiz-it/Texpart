@@ -3,9 +3,7 @@ export type JobDivision =
   | "garments-accessories"
   | "packaging-solutions"
   | "packaging"
-  | "promotional-products"
-  | "private-jobs"
-  | "commercial-jobs";
+  | "promotional-products";
 
 export interface ProductItem {
   id: string;
@@ -98,8 +96,6 @@ export interface GalleryItemType {
 
 export interface DashboardStats {
   totalProducts: number;
-  privateJobsCount: number;
-  commercialJobsCount: number;
   featuredCount?: number;
   clientPartnersCount: number;
   certificationsCount: number;

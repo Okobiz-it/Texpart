@@ -11,8 +11,6 @@ const DIVISION_LABELS: Record<string, string> = {
   "garments-accessories": "Garments Accessories",
   "packaging-solutions": "Packaging",
   "promotional-products": "Promotional Products",
-  "private-jobs": "Private Jobs",
-  "commercial-jobs": "Commercial Jobs",
 };
 
 interface ProductFormBasicFieldsProps {
@@ -116,8 +114,6 @@ export default function ProductFormBasicFields({
               <option value="garments-accessories">Garments Accessories</option>
               <option value="packaging-solutions">Packaging</option>
               <option value="promotional-products">Promotional Products</option>
-              <option value="private-jobs">Private Jobs (Legacy)</option>
-              <option value="commercial-jobs">Commercial Jobs (Legacy)</option>
             </select>
           )}
         </div>

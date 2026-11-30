@@ -13,14 +13,13 @@ import {
   MapPin,
   ChevronDown,
 } from "lucide-react";
-import {
-  BRAND_INFO,
-  OUR_WORK_VERTICALS,
-} from "@/data/siteNavigation";
+import { BRAND_INFO } from "@/data/siteNavigation";
+import { useSyncedVerticals } from "@/hooks/useSyncedVerticals";
 
 export default function MobileDrawer() {
   const { isMobileDrawerOpen, closeMobileDrawer, openGeneralQuote } = useQuote();
   const pathname = usePathname();
+  const workVerticals = useSyncedVerticals();
 
   const [workOpen, setWorkOpen] = useState(true);
   const [openVertical, setOpenVertical] = useState<string | null>("commercial-printing");
@@ -134,7 +133,7 @@ export default function MobileDrawer() {
 
                 {workOpen && (
                   <div className="pl-3 py-1 space-y-3 border-l border-white/20 ml-2 mt-1">
-                    {OUR_WORK_VERTICALS.map((vertical) => {
+                    {workVerticals.map((vertical) => {
                       const isOpen = openVertical === vertical.id;
                       return (
                         <div key={vertical.id} className="space-y-1">

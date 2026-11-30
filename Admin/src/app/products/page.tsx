@@ -19,8 +19,6 @@ function ProductsPageContent() {
       "garments-accessories",
       "packaging-solutions",
       "promotional-products",
-      "private-jobs",
-      "commercial-jobs",
     ].includes(divParam)
       ? (divParam as any)
       : "all";
@@ -68,20 +66,6 @@ function ProductsPageContent() {
       title: "Promotional Products & Merchandise",
       subtitle: "Manage promotional pens, branded notebooks, diaries, calendars, mugs, key rings, and corporate gifts.",
       icon: "gift",
-    },
-    {
-      id: "private-jobs",
-      label: "Private Jobs (Legacy)",
-      title: "Private Apparel Trims",
-      subtitle: "Legacy trims, woven labels, and apparel accessories.",
-      icon: "shirt",
-    },
-    {
-      id: "commercial-jobs",
-      label: "Commercial Jobs (Legacy)",
-      title: "Commercial Jobs (Print & Promo)",
-      subtitle: "Legacy commercial print items.",
-      icon: "printer",
     },
   ];
 

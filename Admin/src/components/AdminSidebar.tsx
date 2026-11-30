@@ -107,7 +107,7 @@ export default function AdminSidebar() {
     }
   }, []);
 
-  const [activeDivision, setActiveDivision] = useState<string>("private-jobs");
+  const [activeDivision, setActiveDivision] = useState<string>("commercial-printing");
 
   useEffect(() => {
     loadStats();
@@ -139,13 +139,6 @@ export default function AdminSidebar() {
   const isOverview = pathname === "/";
   const isHeroBanners = pathname === "/hero-banners";
   const isProducts = pathname.startsWith("/products");
-
-  const isCommercialJobs =
-    pathname === "/products/commercial-jobs" ||
-    (isProducts &&
-      pathname !== "/products/private-jobs" &&
-      pathname !== "/products" &&
-      activeDivision === "commercial-jobs");
 
   const isPartners = pathname === "/partners";
   const isCertifications = pathname === "/certifications";

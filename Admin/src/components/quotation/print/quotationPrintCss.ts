@@ -180,5 +180,10 @@ export const QUOTATION_CSS = `
       box-shadow: none !important;
       margin: 0 !important;
     }
+    .quotation-page:last-child,
+    .quotation-page:last-of-type {
+      page-break-after: auto !important;
+      break-after: auto !important;
+    }
   }
 `;

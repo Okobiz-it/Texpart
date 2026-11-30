@@ -94,31 +94,4 @@ export const SERVICES_DATA: Record<string, ServiceDetail> = {
     description: "Kraft paper shopping bags, printed folding cartons, product boxes, luxury rigid gift boxes, poly bags, and customized retail packaging.",
     categoryItems: PACKAGING_SOLUTIONS_ITEMS,
   },
-
-  // Legacy mappings for backwards compatibility
-  "private-jobs": {
-    slug: "private-jobs",
-    id: "private-jobs",
-    title: "Private Jobs — Apparel Accessories & Packaging",
-    subtitle: "End-to-End Fashion & Technical Garment Trims",
-    headline: "From Tech Pack To Finished Trims.",
-    divisionLabel: "LEGACY DIVISION 01",
-    badge: "Export Grade Manufacturing",
-    heroImage: "https://images.unsplash.com/photo-1558769132-cb1aea458c5e?auto=format&fit=crop&w=2000&q=85",
-    description: "We provide comprehensive apparel product development and manufacturing solutions for global fashion labels.",
-    categoryItems: GARMENTS_ACCESSORIES_ITEMS,
-  },
-
-  "commercial-jobs": {
-    slug: "commercial-jobs",
-    id: "commercial-jobs",
-    title: "Commercial Jobs — Printing & Packaging",
-    subtitle: "High-Definition Commercial Offset & Promotional Merchandise",
-    headline: "Your Design. Our Printing Expertise.",
-    divisionLabel: "LEGACY DIVISION 02",
-    badge: "Heidelberg Speedmaster Precision",
-    heroImage: "https://images.unsplash.com/photo-1589363460779-cd717d7e8fa5?auto=format&fit=crop&w=2000&q=85",
-    description: "Whether you already have finalized artwork or need creative brand design support from scratch.",
-    categoryItems: COMMERCIAL_PRINTING_ITEMS,
-  },
 };

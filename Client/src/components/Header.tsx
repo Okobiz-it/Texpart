@@ -25,10 +25,10 @@ import {
 } from "lucide-react";
 import {
   BRAND_INFO,
-  OUR_WORK_VERTICALS,
   getCategorySlug,
   getCategoryNameFromSlug,
 } from "@/data/siteNavigation";
+import { useSyncedVerticals } from "@/hooks/useSyncedVerticals";
 
 export default function Header() {
   const [isScrolled, setIsScrolled] = useState(false);
@@ -39,6 +39,7 @@ export default function Header() {
 
   const pathname = usePathname();
   const { openGeneralQuote, openMobileDrawer } = useQuote();
+  const workVerticals = useSyncedVerticals();
 
   // Helper to read category param directly from window.location
   const syncFromUrl = () => {
@@ -62,7 +63,7 @@ export default function Header() {
     setIsWorkMenuOpen(false);
     syncFromUrl();
 
-    const matchedVertical = OUR_WORK_VERTICALS.find(
+    const matchedVertical = workVerticals.find(
       (v) =>
         pathname === v.href ||
         pathname.startsWith(v.href) ||
@@ -75,14 +76,14 @@ export default function Header() {
 
     window.addEventListener("popstate", syncFromUrl);
     return () => window.removeEventListener("popstate", syncFromUrl);
-  }, [pathname]);
+  }, [pathname, workVerticals]);
 
   const handleWorkMenuEnter = () => {
     if (dropdownTimerRef.current) clearTimeout(dropdownTimerRef.current);
     syncFromUrl();
 
     // Align division with current route if visiting one
-    const matchedVertical = OUR_WORK_VERTICALS.find(
+    const matchedVertical = workVerticals.find(
       (v) =>
         pathname === v.href ||
         pathname.startsWith(v.href) ||
@@ -110,7 +111,7 @@ export default function Header() {
 
   // Selected vertical in OUR WORK mega menu
   const currentWorkVertical =
-    OUR_WORK_VERTICALS.find((v) => v.id === selectedWorkId) || OUR_WORK_VERTICALS[0];
+    workVerticals.find((v) => v.id === selectedWorkId) || workVerticals[0];
 
   const isCurrentVerticalActive = Boolean(
     pathname === currentWorkVertical.href ||
@@ -339,7 +340,7 @@ export default function Header() {
                   </span>
                 </div>
 
-                {OUR_WORK_VERTICALS.map((vertical) => {
+                {workVerticals.map((vertical) => {
                   const isSelected = selectedWorkId === vertical.id;
                   return (
                     <button

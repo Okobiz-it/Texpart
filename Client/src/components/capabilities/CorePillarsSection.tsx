@@ -1,4 +1,6 @@
-import React from "react";
+"use client";
+
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { Printer, Shirt, Package, Gift, ArrowRight, CheckCircle2 } from "lucide-react";
 
@@ -74,6 +76,31 @@ const CORE_PILLARS = [
 ];
 
 export default function CorePillarsSection() {
+  const [divisionCategories, setDivisionCategories] = useState<Record<string, string[]>>({});
+
+  useEffect(() => {
+    let isMounted = true;
+    fetch("/api/categories")
+      .then((res) => res.json())
+      .then((data) => {
+        if (!isMounted || !data.success || !Array.isArray(data.categories)) return;
+        const grouped: Record<string, string[]> = {};
+        for (const cat of data.categories) {
+          const divKey = cat.division === "packaging" ? "packaging-solutions" : cat.division;
+          if (!grouped[divKey]) grouped[divKey] = [];
+          if (grouped[divKey].length < 6 && cat.name) {
+            grouped[divKey].push(cat.name);
+          }
+        }
+        setDivisionCategories(grouped);
+      })
+      .catch(() => {});
+
+    return () => {
+      isMounted = false;
+    };
+  }, []);
+
   return (
     <section id="core-pillars" className="py-14 sm:py-20 bg-slate-50/70 border-b border-slate-200">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -130,13 +157,18 @@ export default function CorePillarsSection() {
                       Key Capabilities &amp; Products:
                     </p>
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                      {pillar.sampleProducts.map((prod, idx) => (
+                      {(divisionCategories[pillar.id]?.length
+                        ? divisionCategories[pillar.id]
+                        : pillar.sampleProducts
+                      )
+                        .slice(0, 6)
+                        .map((prod, idx) => (
                         <div
                           key={idx}
                           className="flex items-center gap-2 bg-slate-50/80 hover:bg-blue-50/50 rounded-[4px] px-2.5 py-1.5 border border-slate-200/70 hover:border-blue-200 transition-colors"
                         >
                           <CheckCircle2 className="w-3.5 h-3.5 text-[#0066CC] shrink-0" />
-                          <span className="text-xs text-slate-700 font-medium truncate">
+                          <span className="text-xs text-slate-700 font-medium truncate" title={prod}>
                             {prod}
                           </span>
                         </div>

@@ -14,8 +14,6 @@ export async function GET() {
     await connectToDatabase();
     const [
       totalProducts,
-      privateJobsCount,
-      commercialJobsCount,
       featuredCount,
       clientPartnersCount,
       certificationsCount,
@@ -31,8 +29,6 @@ export async function GET() {
       activeHeroSlidesDocs,
     ] = await Promise.all([
       Product.countDocuments(),
-      Product.countDocuments({ division: "private-jobs" }),
-      Product.countDocuments({ division: "commercial-jobs" }),
       Product.countDocuments({ isFeatured: true }),
       Partner.countDocuments({ category: "client" }),
       Partner.countDocuments({ category: "certification" }),
@@ -92,7 +88,7 @@ export async function GET() {
       subtitle: doc.subtitle || "",
       imageUrl: doc.imageUrl || "",
       altText: doc.altText || "",
-      linkUrl: doc.linkUrl || "/services/private-jobs",
+      linkUrl: doc.linkUrl || "/garments-accessories",
       order: doc.order ?? 0,
       isActive: doc.isActive ?? true,
       createdAt: doc.createdAt?.toISOString?.() || new Date().toISOString(),
@@ -102,8 +98,6 @@ export async function GET() {
       success: true,
       stats: {
         totalProducts,
-        privateJobsCount,
-        commercialJobsCount,
         featuredCount,
         clientPartnersCount,
         certificationsCount,

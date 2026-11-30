@@ -20,7 +20,6 @@ export const metadata: Metadata = {
   keywords: [
     "Apparel Manufacturing Bangladesh",
     "Garment Accessories Dhaka",
-    "Private Jobs Apparel",
     "Commercial Printing Dhaka",
     "Woven Labels",
     "Hangtags",

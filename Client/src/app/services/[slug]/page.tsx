@@ -9,8 +9,6 @@ export function generateStaticParams() {
     { slug: "garments-accessories" },
     { slug: "packaging-solutions" },
     { slug: "promotional-products" },
-    { slug: "private-jobs" },
-    { slug: "commercial-jobs" },
   ];
 }
 

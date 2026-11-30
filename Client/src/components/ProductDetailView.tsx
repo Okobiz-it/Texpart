@@ -42,8 +42,8 @@ export default function ProductDetailView({
           <Link
             href={
               product.collectionId === "accessories"
-                ? "/services/private-jobs#products"
-                : "/services/commercial-jobs#products"
+                ? "/garments-accessories"
+                : "/commercial-printing"
             }
             className="hover:text-[#0066CC] transition-colors"
           >
@@ -58,8 +58,8 @@ export default function ProductDetailView({
           <Link
             href={
               product.collectionId === "accessories"
-                ? "/services/private-jobs#products"
-                : "/services/commercial-jobs#products"
+                ? "/garments-accessories"
+                : "/commercial-printing"
             }
             className="inline-flex items-center gap-2 text-xs font-heading font-bold uppercase tracking-wider text-[#0A2540] hover:text-[#0066CC] transition-colors"
           >
@@ -200,8 +200,8 @@ export default function ProductDetailView({
               <Link
                 href={
                   product.collectionId === "accessories"
-                    ? "/services/private-jobs#products"
-                    : "/services/commercial-jobs#products"
+                    ? "/garments-accessories"
+                    : "/commercial-printing"
                 }
                 className="text-xs font-heading font-bold text-[#0066CC] hover:text-[#0052CC] hover:underline inline-flex items-center gap-1 group transition-colors"
               >

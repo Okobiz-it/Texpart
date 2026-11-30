@@ -7,9 +7,7 @@ export interface IProduct extends Document {
     | "commercial-printing"
     | "garments-accessories"
     | "packaging-solutions"
-    | "promotional-products"
-    | "private-jobs"
-    | "commercial-jobs";
+    | "promotional-products";
   category: string;
   description: string;
   frontImage: string;
@@ -31,8 +29,6 @@ const ProductSchema = new Schema<IProduct>(
         "garments-accessories",
         "packaging-solutions",
         "promotional-products",
-        "private-jobs",
-        "commercial-jobs",
       ],
     },
     category: { type: String, default: "General", trim: true },

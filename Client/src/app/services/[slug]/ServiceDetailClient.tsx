@@ -89,9 +89,9 @@ export default function ServiceDetailClient({ service }: ServiceDetailClientProp
           } else {
             // Intelligent fallback from PRODUCTS dataset based on division
             let fallback: any[] = [];
-            if (service.slug === "commercial-printing" || service.slug === "commercial-jobs") {
+            if (service.slug === "commercial-printing") {
               fallback = PRODUCTS.filter((p) => p.collectionId === "commercial");
-            } else if (service.slug === "garments-accessories" || service.slug === "private-jobs") {
+            } else if (service.slug === "garments-accessories") {
               fallback = PRODUCTS.filter((p) => p.collectionId === "accessories");
             } else if (service.slug === "packaging-solutions") {
               fallback = PRODUCTS.filter(

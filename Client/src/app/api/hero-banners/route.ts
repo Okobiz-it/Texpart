@@ -11,7 +11,7 @@ const FALLBACK_BANNERS = [
     alt: "Texpart Garment Accessories Manufacturing",
     title: "Texpart Garment Accessories",
     subtitle: "Complete Trims, Buttons & Zippers Solutions",
-    linkUrl: "/services/private-jobs",
+    linkUrl: "/garments-accessories",
   },
   {
     id: "2",
@@ -19,7 +19,7 @@ const FALLBACK_BANNERS = [
     alt: "Texpart Apparel Trims & Sourcing",
     title: "Apparel Trims & Sourcing",
     subtitle: "Precision Engineering & Global Export Quality",
-    linkUrl: "/services/private-jobs",
+    linkUrl: "/garments-accessories",
   },
   {
     id: "3",
@@ -27,7 +27,7 @@ const FALLBACK_BANNERS = [
     alt: "Texpart Packaging & Commercial Printing",
     title: "Packaging & Commercial Printing",
     subtitle: "Luxury Rigid Boxes, Hangtags & Corporate Publications",
-    linkUrl: "/services/commercial-jobs",
+    linkUrl: "/commercial-printing",
   },
 ];
 

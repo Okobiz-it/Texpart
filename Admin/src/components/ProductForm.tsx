@@ -110,24 +110,6 @@ const DIVISION_CATEGORIES: Record<string, string[]> = {
     "Event Giveaways",
     "Customized Promotional Items",
   ],
-  "private-jobs": [
-    "Labels",
-    "Hangtags",
-    "Trims & Tapes",
-    "Cords & Drawstrings",
-    "Zippers",
-    "Buttons & Buckles",
-    "Patches & Badges",
-    "Boxes & Cartons",
-  ],
-  "commercial-jobs": [
-    "Brochures & Catalogues",
-    "Leaflets & Flyers",
-    "Business Cards & Stationery",
-    "Diaries & Notebooks",
-    "Wall & Desk Calendars",
-    "Gift Boxes & Packaging",
-  ],
 };
 
 const DIVISION_LABELS: Record<string, string> = {
@@ -135,8 +117,6 @@ const DIVISION_LABELS: Record<string, string> = {
   "garments-accessories": "Garments Accessories",
   "packaging-solutions": "Packaging Solutions",
   "promotional-products": "Promotional Products",
-  "private-jobs": "Private Jobs (Apparel Trims)",
-  "commercial-jobs": "Commercial Jobs (Print & Promo)",
 };
 
 export default function ProductForm({
@@ -197,7 +177,13 @@ export default function ProductForm({
         if (!isMounted) return;
         if (data.success && data.product) {
           const prod: ProductItem = data.product;
-          const prodDiv = prod.division || initialDivision;
+          const rawDiv = (prod.division || initialDivision) as string;
+          const prodDiv: JobDivision =
+            rawDiv === "commercial-jobs"
+              ? "commercial-printing"
+              : rawDiv === "private-jobs"
+              ? "garments-accessories"
+              : (rawDiv as JobDivision);
           setName(prod.name || "");
           setSlug(prod.slug || "");
           setDivision(prodDiv);

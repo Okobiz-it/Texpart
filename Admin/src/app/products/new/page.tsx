@@ -16,8 +16,6 @@ function ProductNewContent() {
     "garments-accessories",
     "packaging-solutions",
     "promotional-products",
-    "private-jobs",
-    "commercial-jobs",
   ];
 
   const initialDivision: JobDivision =

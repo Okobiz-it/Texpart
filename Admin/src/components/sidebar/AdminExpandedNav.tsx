@@ -212,7 +212,7 @@ export default function AdminExpandedNav({
                 { id: "packaging-solutions", label: "Packaging", icon: "package" },
                 { id: "promotional-products", label: "Promotional Products", icon: "gift" },
               ].map((div) => {
-                const isDivActive = currentDivisionParam === div.id;
+                const isDivActive = pathname === "/products" && currentDivisionParam === div.id;
 
                 return (
                   <Link

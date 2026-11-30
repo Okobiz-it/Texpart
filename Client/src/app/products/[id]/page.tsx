@@ -31,17 +31,18 @@ async function getProduct(id: string): Promise<Product | null> {
     };
     const doc = await ProductModel.findOne(query).lean();
     if (doc) {
-      const isPrivate = doc.division === "private-jobs";
+      const isAccessories =
+        doc.division === "garments-accessories" || doc.division === "packaging-solutions";
       const cleanDesc = doc.description ? doc.description.replace(/<[^>]*>/g, " ").trim() : "";
       return {
         id: doc.slug || doc._id.toString(),
         name: doc.name,
-        collection: isPrivate
+        collection: isAccessories
           ? "Apparel Accessories & Packaging"
           : "Commercial Printing & Promotional Products",
-        collectionId: isPrivate ? "accessories" : "commercial",
+        collectionId: isAccessories ? "accessories" : "commercial",
         category: doc.category || "General",
-        brochureRef: isPrivate
+        brochureRef: isAccessories
           ? "Apparel Accessories Brochure"
           : "Commercial Printing Brochure",
         shortDesc: cleanDesc.slice(0, 160) || doc.name,

@@ -134,7 +134,7 @@ function LoginForm() {
 
           {/* Center: Vector Feature Cards */}
           <div className="relative z-10 space-y-3">
-            {/* Card 1: Private Jobs */}
+            {/* Card 1: Garments Accessories */}
             <div className="p-3.5 bg-white/90 backdrop-blur-xs border border-slate-200/80 rounded-[6px] shadow-xs flex items-center justify-between hover:border-[#0066CC]/40 transition-colors">
               <div className="flex items-center gap-3">
                 <div className="w-9 h-9 rounded-[4px] bg-blue-50 text-[#0066CC] border border-blue-100 flex items-center justify-center shrink-0">
@@ -142,7 +142,7 @@ function LoginForm() {
                 </div>
                 <div>
                   <h4 className="text-xs font-heading font-bold text-[#0A2540]">
-                    Private Jobs Division
+                    Garments Accessories
                   </h4>
                   <p className="text-[11px] text-slate-400">
                     Apparel accessories, woven labels &amp; trims

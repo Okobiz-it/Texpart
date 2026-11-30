@@ -165,7 +165,7 @@ export default function AdminCollapsedRail({
               { id: "packaging-solutions", label: "Packaging", icon: "package" },
               { id: "promotional-products", label: "Promotional Products", icon: "gift" },
             ].map((div) => {
-              const isActive = currentDivisionParam === div.id;
+              const isActive = pathname === "/products" && currentDivisionParam === div.id;
               return (
                 <Link
                   key={div.id}
