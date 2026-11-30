@@ -138,7 +138,7 @@ export default function ProductForm({
   const [frontImage, setFrontImage] = useState("");
   const [images, setImages] = useState<string[]>([]);
   const [isFeatured, setIsFeatured] = useState(false);
-  const [dbCategories, setDbCategories] = useState<string[]>([]);
+  const [dbCategories, setDbCategories] = useState<string[] | null>(null);
 
   // Keep division in sync with initialDivision
   useEffect(() => {
@@ -147,16 +147,28 @@ export default function ProductForm({
     }
   }, [initialDivision]);
 
-  // Fetch dynamic categories for current division
+  // Fetch dynamic categories for current division from Admin Category Management
   useEffect(() => {
-    fetch(`/api/categories?division=${division}`)
-      .then((r) => r.json())
-      .then((d) => {
-        if (d.success && Array.isArray(d.categories)) {
-          setDbCategories(d.categories.map((c: any) => c.name));
-        }
+    let isMounted = true;
+    const loadCategories = () => {
+      fetch(`/api/categories?division=${encodeURIComponent(division)}`, {
+        cache: "no-store",
       })
-      .catch(() => {});
+        .then((r) => r.json())
+        .then((d) => {
+          if (isMounted && d.success && Array.isArray(d.categories)) {
+            setDbCategories(d.categories.map((c: any) => c.name));
+          }
+        })
+        .catch(() => {});
+    };
+
+    loadCategories();
+    window.addEventListener("focus", loadCategories);
+    return () => {
+      isMounted = false;
+      window.removeEventListener("focus", loadCategories);
+    };
   }, [division]);
 
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -278,7 +290,8 @@ export default function ProductForm({
   };
 
   const staticCategories = DIVISION_CATEGORIES[division] || [];
-  const currentCategorySuggestions = Array.from(new Set([...dbCategories, ...staticCategories]));
+  const currentCategorySuggestions =
+    dbCategories !== null ? dbCategories : staticCategories;
 
   // Automatically select the first child category if not set or when division changes
   useEffect(() => {

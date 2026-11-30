@@ -1,10 +1,11 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useCallback, Suspense } from "react";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import { ServiceDetail } from "@/data/services";
 import { PRODUCTS } from "@/data/products";
-import { getCategorySlug, getCategoryNameFromSlug } from "@/data/siteNavigation";
+import { getCategorySlug, getCategoryNameFromSlug, DropdownItem } from "@/data/siteNavigation";
 import ProductCard from "@/components/ProductCard";
 import { useQuote } from "@/context/QuoteContext";
 import {
@@ -22,59 +23,94 @@ interface ServiceDetailClientProps {
 
 const ITEMS_PER_PAGE = 18;
 
-export default function ServiceDetailClient({ service }: ServiceDetailClientProps) {
+function ServiceDetailClientInner({ service }: ServiceDetailClientProps) {
   const { openQuote } = useQuote();
+  const searchParams = useSearchParams();
+  const urlCategoryParam = searchParams.get("category") || "";
 
   const [currentPage, setCurrentPage] = useState(1);
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedCategory, setSelectedCategory] = useState<string>("All");
+  const [dbCategoryItems, setDbCategoryItems] = useState<DropdownItem[] | null>(null);
   const [products, setProducts] = useState<any[]>([]);
   const [isLoading, setIsLoading] = useState(true);
 
-  // Categories list: built from official sub-items + categories present in products
+  const apiDivision = service.slug === "packaging" ? "packaging-solutions" : service.slug;
+
+  const syncCategories = useCallback(async () => {
+    try {
+      const res = await fetch(`/api/categories?division=${encodeURIComponent(apiDivision)}`, {
+        cache: "no-store",
+      });
+      if (!res.ok) return;
+      const data = await res.json();
+      if (data.success && Array.isArray(data.categories) && data.categories.length > 0) {
+        setDbCategoryItems(
+          data.categories.map((cat: any) => ({
+            name: cat.name,
+            slug: cat.slug || getCategorySlug(cat.name),
+          }))
+        );
+      }
+    } catch {
+      // Keep static fallback if API fails
+    }
+  }, [apiDivision]);
+
+  useEffect(() => {
+    syncCategories();
+    window.addEventListener("focus", syncCategories);
+    return () => window.removeEventListener("focus", syncCategories);
+  }, [syncCategories]);
+
+  // Categories list: synced from Admin categories when available, otherwise static fallback
+  const activeCategoryItems = React.useMemo(() => {
+    if (dbCategoryItems && dbCategoryItems.length > 0) {
+      return dbCategoryItems;
+    }
+    return service.categoryItems || [];
+  }, [dbCategoryItems, service.categoryItems]);
+
   const categoryOptions = React.useMemo(() => {
     const set = new Set<string>();
-    if (service.categoryItems && service.categoryItems.length > 0) {
-      service.categoryItems.forEach((item) => set.add(item.name));
+    activeCategoryItems.forEach((item) => set.add(item.name));
+    if (!dbCategoryItems) {
+      products.forEach((p) => {
+        if (p.category && p.category !== "General") set.add(p.category);
+      });
     }
-    products.forEach((p) => {
-      if (p.category && p.category !== "General") set.add(p.category);
-    });
     return ["All", ...Array.from(set)];
-  }, [service.categoryItems, products]);
+  }, [activeCategoryItems, dbCategoryItems, products]);
 
-  // Sync category from URL search params on client mount and when URL changes
+  // Sync category from URL search params (including Next.js Link clicks from mega menu)
   useEffect(() => {
-    const syncFromUrl = () => {
-      if (typeof window !== "undefined") {
-        const params = new URLSearchParams(window.location.search);
-        const cat = params.get("category");
-        if (cat) {
-          const candidatePool = [
-            ...(service.categoryItems || []),
-            ...categoryOptions.filter((c) => c !== "All"),
-          ];
-          const resolvedName = getCategoryNameFromSlug(cat, candidatePool);
-          setSelectedCategory(resolvedName);
-          setCurrentPage(1);
-          // Standardize address bar using slugify
-          const cleanSlug = getCategorySlug(resolvedName);
-          if (cleanSlug === "all") {
-            window.history.replaceState(null, "", window.location.pathname);
-          } else if (cat !== cleanSlug) {
-            window.history.replaceState(null, "", `${window.location.pathname}?category=${cleanSlug}`);
-          }
-        } else {
-          setSelectedCategory("All");
-          setCurrentPage(1);
-        }
+    const applyCategoryFromParam = (catParam: string) => {
+      if (catParam) {
+        const candidatePool = [
+          ...activeCategoryItems,
+          ...categoryOptions.filter((c) => c !== "All"),
+        ];
+        const resolvedName = getCategoryNameFromSlug(catParam, candidatePool);
+        setSelectedCategory(resolvedName);
+        setCurrentPage(1);
+      } else {
+        setSelectedCategory("All");
+        setCurrentPage(1);
       }
     };
 
-    syncFromUrl();
-    window.addEventListener("popstate", syncFromUrl);
-    return () => window.removeEventListener("popstate", syncFromUrl);
-  }, [service.categoryItems, categoryOptions]);
+    applyCategoryFromParam(urlCategoryParam);
+
+    const handlePopState = () => {
+      if (typeof window !== "undefined") {
+        const params = new URLSearchParams(window.location.search);
+        applyCategoryFromParam(params.get("category") || "");
+      }
+    };
+
+    window.addEventListener("popstate", handlePopState);
+    return () => window.removeEventListener("popstate", handlePopState);
+  }, [urlCategoryParam, activeCategoryItems, categoryOptions]);
 
   useEffect(() => {
     let isMounted = true;
@@ -137,10 +173,15 @@ export default function ServiceDetailClient({ service }: ServiceDetailClientProp
   const filteredProducts = products.filter((p) => {
     // Category match
     if (selectedCategory !== "All") {
+      const sel = selectedCategory.toLowerCase().trim();
+      const selSlug = getCategorySlug(selectedCategory);
+      const pCat = (p.category || "").toLowerCase().trim();
+      const pName = (p.name || "").toLowerCase().trim();
       const matchCat =
-        p.category?.toLowerCase() === selectedCategory.toLowerCase() ||
-        p.name?.toLowerCase().includes(selectedCategory.toLowerCase()) ||
-        selectedCategory.toLowerCase().includes(p.name?.toLowerCase());
+        pCat === sel ||
+        (pCat && getCategorySlug(pCat) === selSlug) ||
+        pName.includes(sel) ||
+        (pName.length > 3 && sel.includes(pName));
       if (!matchCat) return false;
     }
 
@@ -438,5 +479,13 @@ export default function ServiceDetailClient({ service }: ServiceDetailClientProp
         </div>
       </section>
     </div>
+  );
+}
+
+export default function ServiceDetailClient({ service }: ServiceDetailClientProps) {
+  return (
+    <Suspense fallback={<div className="min-h-screen bg-white" />}>
+      <ServiceDetailClientInner service={service} />
+    </Suspense>
   );
 }

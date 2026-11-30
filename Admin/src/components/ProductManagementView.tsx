@@ -143,22 +143,35 @@ export default function ProductManagementView({
     }
   };
 
-  const [dbCategories, setDbCategories] = useState<string[]>([]);
+  const [dbCategories, setDbCategories] = useState<string[] | null>(null);
 
   useEffect(() => {
-    fetch(`/api/categories?division=${division}`)
-      .then((r) => r.json())
-      .then((d) => {
-        if (d.success && Array.isArray(d.categories)) {
-          setDbCategories(d.categories.map((c: any) => c.name));
-        }
+    let isMounted = true;
+    const loadCategories = () => {
+      fetch(`/api/categories?division=${encodeURIComponent(division)}`, {
+        cache: "no-store",
       })
-      .catch(() => {});
+        .then((r) => r.json())
+        .then((d) => {
+          if (isMounted && d.success && Array.isArray(d.categories)) {
+            setDbCategories(d.categories.map((c: any) => c.name));
+          }
+        })
+        .catch(() => {});
+    };
+
+    loadCategories();
+    window.addEventListener("focus", loadCategories);
+    return () => {
+      isMounted = false;
+      window.removeEventListener("focus", loadCategories);
+    };
   }, [division]);
 
   const currentDivConfig = ADMIN_DIVISIONS.find((d) => d.id === division);
   const staticCategories = currentDivConfig ? currentDivConfig.items.map((i) => i.name) : [];
-  const divisionCategories = Array.from(new Set([...dbCategories, ...staticCategories]));
+  const divisionCategories =
+    dbCategories !== null ? dbCategories : staticCategories;
 
   const filteredProducts = products.filter((p) => {
     const matchSearch =
