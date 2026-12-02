@@ -71,7 +71,7 @@ export default function ProductDetailView({
         {/* Product Details Grid */}
         <div className="bg-white rounded-[4px] border border-slate-200 shadow-sm overflow-hidden grid grid-cols-1 lg:grid-cols-12 mb-10">
           {/* Left Column: Expanded Gallery & Smooth Switcher (6 cols) */}
-          <div className="lg:col-span-6 bg-slate-50 p-5 sm:p-8 flex flex-col justify-between border-b lg:border-b-0 lg:border-r border-slate-200">
+          <div className="lg:col-span-6 bg-slate-50 p-3 sm:p-5 flex flex-col justify-between border-b lg:border-b-0 lg:border-r border-slate-200">
             <div>
               {/* Main Expanded Image Frame with Smooth Image Transition */}
               <div className="relative aspect-[4/3] w-full rounded-[4px] overflow-hidden bg-white shadow-sm border border-slate-200 group">

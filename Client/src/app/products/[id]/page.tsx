@@ -13,14 +13,12 @@ interface PageProps {
   };
 }
 
+export const dynamic = "force-dynamic";
+export const revalidate = 0;
 export const dynamicParams = true;
 
 async function getProduct(id: string): Promise<Product | null> {
-  // 1. Static lookup first
-  const staticProduct = getProductById(id);
-  if (staticProduct) return staticProduct;
-
-  // 2. Database lookup fallback
+  // 1. Database lookup first so Admin edits reflect immediately
   try {
     await connectToDatabase();
     const query: any = {
@@ -62,13 +60,8 @@ async function getProduct(id: string): Promise<Product | null> {
     console.error("Database lookup failed for product:", id, err);
   }
 
-  return null;
-}
-
-export function generateStaticParams() {
-  return PRODUCTS.map((product) => ({
-    id: product.id,
-  }));
+  // 2. Static dataset fallback
+  return getProductById(id) || null;
 }
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {

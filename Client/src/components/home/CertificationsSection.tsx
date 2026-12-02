@@ -72,22 +72,34 @@ export default function CertificationsSection() {
               No certifications registered yet.
             </div>
           ) : (
-            <div className="flex gap-4 sm:gap-6 animate-marquee hover:[animation-play-state:paused] w-max py-2">
-              {[...certifications, ...certifications, ...certifications].map((cert, idx) => (
-                <div
-                  key={cert._id || cert.id || idx}
-                  className="w-28 sm:w-32 h-28 sm:h-32 bg-white border border-slate-200 hover:border-[#0066CC] rounded-[4px] p-3 flex items-center justify-center flex-shrink-0 shadow-sm transition-all duration-200 hover:scale-110 hover:shadow-md cursor-pointer z-10"
-                >
-                  <div className="relative w-full h-full">
-                    <Image
-                      src={cert.logoUrl || cert.image || "/placeholder.jpg"}
-                      alt={cert.name || "Certification"}
-                      fill
-                      className="object-contain"
-                    />
+            <div className="flex animate-marquee hover:[animation-play-state:paused] w-max py-2">
+              {[0, 1].map((trackIdx) => {
+                const repeatCount = certifications.length < 6 ? 3 : 1;
+                const trackItems = Array.from({ length: repeatCount }).flatMap(() => certifications);
+                return (
+                  <div
+                    key={trackIdx}
+                    className="flex shrink-0 gap-4 sm:gap-6 pr-4 sm:pr-6"
+                    aria-hidden={trackIdx === 1}
+                  >
+                    {trackItems.map((cert, idx) => (
+                      <div
+                        key={`${trackIdx}-${cert._id || cert.id || idx}-${idx}`}
+                        className="w-28 sm:w-32 h-28 sm:h-32 bg-white border border-slate-200 hover:border-[#0066CC] rounded-[4px] p-3 flex items-center justify-center flex-shrink-0 shadow-sm transition-all duration-200 hover:scale-110 hover:shadow-md cursor-pointer z-10"
+                      >
+                        <div className="relative w-full h-full">
+                          <Image
+                            src={cert.logoUrl || cert.image || "/placeholder.jpg"}
+                            alt={cert.name || "Certification"}
+                            fill
+                            className="object-contain"
+                          />
+                        </div>
+                      </div>
+                    ))}
                   </div>
-                </div>
-              ))}
+                );
+              })}
             </div>
           )}
         </div>

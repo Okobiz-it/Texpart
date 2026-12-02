@@ -3,11 +3,7 @@ import { Metadata } from "next";
 import HeroSlider from "@/components/home/HeroSlider";
 import ProductRangeSection from "@/components/home/ProductRangeSection";
 import WhyTexpartSection from "@/components/home/WhyTexpartSection";
-import ThreeICommitmentSection from "@/components/about/ThreeICommitmentSection";
 import CoreDivisionsSection from "@/components/home/CoreDivisionsSection";
-import DesignApproachSection from "@/components/home/DesignApproachSection";
-import QualityPhilosophySection from "@/components/home/QualityPhilosophySection";
-import CustomerApproachSection from "@/components/home/CustomerApproachSection";
 import OurPromiseSection from "@/components/home/OurPromiseSection";
 import CertificationsSection from "@/components/home/CertificationsSection";
 import ClientsSection from "@/components/home/ClientsSection";
@@ -33,26 +29,14 @@ export default function HomePage() {
       {/* 4. Core Divisions (Commercial Printing, Garments Accessories, Packaging, Promotional) */}
       <CoreDivisionsSection />
 
-      {/* 5. Our Design & Development Approach (5 Stages: Design, Develop, Produce, Pack, Deliver) */}
-      <DesignApproachSection />
-
-      {/* 6. Our 3I Commitment (Integrity, Innovation, In-Depth) */}
-      <ThreeICommitmentSection />
-
-      {/* 7. Quality & Service Philosophy (7 Key Consideration Steps) */}
-      <QualityPhilosophySection />
-
-      {/* 8. Our Customer Approach (7 Consultative Stages: 01 to 07) */}
-      <CustomerApproachSection />
-
-      {/* 9. Our Promise (Your Requirement. Our Responsibility.) */}
-      <OurPromiseSection />
-
-      {/* 10. Global Quality Certifications Marquee */}
+      {/* 5. Global Quality Certifications (Only shown if activated from Admin) */}
       <CertificationsSection />
 
-      {/* 11. Global Client Partners Grid */}
+      {/* 6. Global Client Partners Grid (Stacked, only shown if activated from Admin) */}
       <ClientsSection />
+
+      {/* 7. Our Promise (Your Requirement. Our Responsibility.) */}
+      <OurPromiseSection />
     </div>
   );
 }

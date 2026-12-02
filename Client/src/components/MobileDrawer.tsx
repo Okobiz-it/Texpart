@@ -95,25 +95,22 @@ export default function MobileDrawer() {
                 About Texpart
               </Link>
 
-              {/* 3. OUR CAPABILITIES (DIRECT LINK) */}
-              <Link
-                href="/capabilities"
-                onClick={closeMobileDrawer}
-                className={`font-heading text-sm uppercase tracking-wider font-bold py-2 px-1 transition-colors ${
-                  pathname.startsWith("/capabilities") ? "text-blue-400" : "text-white hover:text-blue-400"
-                }`}
-              >
-                Our Capabilities
-              </Link>
-
-              {/* 4. OUR WORK (6 VERTICALS ACCORDION) */}
+              {/* 3. OUR SERVICES (VERTICALS ACCORDION) */}
               <div className="py-1 border-t border-white/5">
                 <div className="flex items-center justify-between">
                   <Link
                     href="/work"
                     onClick={closeMobileDrawer}
                     className={`font-heading text-sm uppercase tracking-wider font-bold py-1.5 px-1 transition-colors ${
-                      pathname.startsWith("/work") ? "text-blue-400" : "text-white hover:text-blue-400"
+                      pathname.startsWith("/work") ||
+                      pathname.startsWith("/services") ||
+                      pathname.startsWith("/products") ||
+                      pathname.startsWith("/commercial-printing") ||
+                      pathname.startsWith("/garments-accessories") ||
+                      pathname.startsWith("/packaging") ||
+                      pathname.startsWith("/promotional-products")
+                        ? "text-blue-400"
+                        : "text-white hover:text-blue-400"
                     }`}
                   >
                     Our Services
@@ -162,6 +159,13 @@ export default function MobileDrawer() {
 
                           {isOpen && (
                             <div className="pl-2.5 py-1 space-y-1 border-l border-blue-500/40 ml-1">
+                              <Link
+                                href={vertical.href}
+                                onClick={closeMobileDrawer}
+                                className="block py-0.5 text-[11px] font-semibold text-blue-300 hover:text-blue-400 transition-colors truncate"
+                              >
+                                All Products
+                              </Link>
                               {vertical.items.map((item) => (
                                 <Link
                                   key={item.slug}
@@ -180,6 +184,17 @@ export default function MobileDrawer() {
                   </div>
                 )}
               </div>
+
+              {/* 4. OUR CAPABILITIES (DIRECT LINK) */}
+              <Link
+                href="/capabilities"
+                onClick={closeMobileDrawer}
+                className={`font-heading text-sm uppercase tracking-wider font-bold py-2 px-1 transition-colors border-t border-white/5 ${
+                  pathname.startsWith("/capabilities") ? "text-blue-400" : "text-white hover:text-blue-400"
+                }`}
+              >
+                Our Capabilities
+              </Link>
 
               {/* 5. CONTACT */}
               <Link

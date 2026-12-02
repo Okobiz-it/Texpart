@@ -106,7 +106,15 @@ export default function Header() {
   const isHomeActive = () => pathname === "/";
   const isAboutActive = () => pathname.startsWith("/about");
   const isCapabilitiesActive = () => pathname.startsWith("/capabilities");
-  const isWorkActive = () => pathname.startsWith("/work") || pathname.startsWith("/gallery");
+  const isWorkActive = () =>
+    pathname.startsWith("/work") ||
+    pathname.startsWith("/services") ||
+    pathname.startsWith("/products") ||
+    pathname.startsWith("/commercial-printing") ||
+    pathname.startsWith("/garments-accessories") ||
+    pathname.startsWith("/packaging") ||
+    pathname.startsWith("/promotional-products") ||
+    pathname.startsWith("/gallery");
   const isContactActive = () => pathname.startsWith("/contact");
 
   // Selected vertical in OUR WORK mega menu
@@ -197,15 +205,15 @@ export default function Header() {
       <nav
         className={`w-full bg-white/95 backdrop-blur-md transition-all duration-200 border-b ${
           isScrolled
-            ? "border-slate-200 shadow-sm py-2.5"
-            : "border-slate-150 shadow-xs py-3.5 sm:py-4"
+            ? "border-slate-200 shadow-sm py-1.5"
+            : "border-slate-150 shadow-xs py-1.5 sm:py-2"
         }`}
       >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-6">
           {/* 1. LEFT: OFFICIAL LOGO */}
           <div className="flex items-center shrink-0">
             <Link href="/" className="flex items-center group">
-              <div className="relative w-44 sm:w-52 md:w-56 h-10 sm:h-11 transition-transform duration-200">
+              <div className="relative w-52 sm:w-60 md:w-64 h-12 sm:h-14 transition-transform duration-200">
                 <Image
                   src="/nav-logo.png"
                   alt="Texpart — Design & Accessories"
@@ -243,19 +251,7 @@ export default function Header() {
               ABOUT TEXPART
             </Link>
 
-            {/* 3. OUR CAPABILITIES (DIRECT LINK, NO DROPDOWN) */}
-            <Link
-              href="/capabilities"
-              className={`px-3 py-2 rounded-[4px] transition-colors ${
-                isCapabilitiesActive()
-                  ? "text-[#0066CC] font-black bg-blue-50/70"
-                  : "text-[#0A2540] hover:text-[#0066CC] hover:bg-slate-50"
-              }`}
-            >
-              OUR CAPABILITIES
-            </Link>
-
-            {/* 4. OUR WORK (BEAUTIFIED MEGA MENU WITH 6 VERTICALS & CLICK-TO-SELECT) */}
+            {/* 3. OUR SERVICES (MEGA MENU) */}
             <div
               className="relative"
               onMouseEnter={handleWorkMenuEnter}
@@ -277,6 +273,18 @@ export default function Header() {
                 />
               </Link>
             </div>
+
+            {/* 4. OUR CAPABILITIES (DIRECT LINK, NO DROPDOWN) */}
+            <Link
+              href="/capabilities"
+              className={`px-3 py-2 rounded-[4px] transition-colors ${
+                isCapabilitiesActive()
+                  ? "text-[#0066CC] font-black bg-blue-50/70"
+                  : "text-[#0A2540] hover:text-[#0066CC] hover:bg-slate-50"
+              }`}
+            >
+              OUR CAPABILITIES
+            </Link>
 
             {/* 5. CONTACT */}
             <Link
@@ -403,6 +411,47 @@ export default function Header() {
 
                   {/* Subcategories Grid with Clear Active & Hover Distinction */}
                   <div className="grid grid-cols-2 gap-x-4 gap-y-1.5 max-h-[440px] overflow-y-auto pr-1">
+                    {(() => {
+                      const isAllSelected =
+                        isCurrentVerticalActive &&
+                        (!activeCategoryParam || activeCategoryParam.toLowerCase() === "all");
+                      return (
+                        <Link
+                          href={currentWorkVertical.href}
+                          onClick={() => setIsWorkMenuOpen(false)}
+                          className={`group flex items-center justify-between gap-2.5 py-2 px-3 rounded-lg transition-all ${
+                            isAllSelected
+                              ? "bg-blue-50/90 border border-blue-200/90 text-[#0066CC] font-bold shadow-2xs hover:bg-blue-100/70"
+                              : "hover:bg-slate-50/90 text-slate-700 hover:text-[#0066CC] border border-transparent"
+                          }`}
+                        >
+                          <div className="flex items-center gap-2.5 min-w-0">
+                            <div
+                              className={`w-6 h-6 rounded-full flex items-center justify-center shrink-0 transition-all duration-200 shadow-2xs ${
+                                isAllSelected
+                                  ? "bg-[#0066CC] text-white"
+                                  : "bg-blue-50 text-[#0066CC] group-hover:bg-[#0066CC] group-hover:text-white"
+                              }`}
+                            >
+                              {isAllSelected ? (
+                                <Check className="w-3.5 h-3.5 stroke-[2.5]" />
+                              ) : (
+                                <ChevronRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
+                              )}
+                            </div>
+                            <span
+                              className={`truncate text-[13.5px] sm:text-[14px] leading-snug transition-colors ${
+                                isAllSelected
+                                  ? "text-[#0066CC] font-bold"
+                                  : "text-[#0A2540] font-semibold group-hover:text-[#0066CC]"
+                              }`}
+                            >
+                              All Products
+                            </span>
+                          </div>
+                        </Link>
+                      );
+                    })()}
                     {currentWorkVertical.items.map((item) => {
                       const isSelected = isItemSelected(item);
                       return (

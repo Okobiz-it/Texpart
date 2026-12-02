@@ -1,11 +1,7 @@
-"use client";
-
 import React from "react";
-import CorePillarsSection from "@/components/capabilities/CorePillarsSection";
 import DesignApproachSection from "@/components/home/DesignApproachSection";
 import QualityPhilosophySection from "@/components/home/QualityPhilosophySection";
 import CustomerApproachSection from "@/components/home/CustomerApproachSection";
-import OurPromiseSection from "@/components/home/OurPromiseSection";
 
 export default function CapabilitiesPage() {
   return (
@@ -25,20 +21,14 @@ export default function CapabilitiesPage() {
         </div>
       </section>
 
-      {/* 2. Core Business Areas: 4 Core Manufacturing & Sourcing Pillars */}
-      <CorePillarsSection />
-
-      {/* 3. Our Design & Development Approach (Exact Home Page Component) */}
+      {/* 2. Our Design & Development Approach (Exact Home Page Component) */}
       <DesignApproachSection />
 
-      {/* 4. Quality & Service Philosophy (Exact Home Page Component) */}
+      {/* 3. Quality & Service Philosophy (Exact Home Page Component) */}
       <QualityPhilosophySection />
 
-      {/* 5. Our Customer Approach (Exact Home Page Component) */}
+      {/* 4. Our Customer Approach (Exact Home Page Component) */}
       <CustomerApproachSection />
-
-      {/* 6. Our Promise: Your Requirement. Our Responsibility. (Exact Home Page Component) */}
-      <OurPromiseSection />
     </div>
   );
 }

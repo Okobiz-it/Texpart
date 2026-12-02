@@ -75,31 +75,48 @@ const CORE_PILLARS = [
   },
 ];
 
-export default function CorePillarsSection() {
-  const [divisionCategories, setDivisionCategories] = useState<Record<string, string[]>>({});
+interface CorePillarsSectionProps {
+  initialCategories?: Record<string, string[]>;
+}
+
+export default function CorePillarsSection({ initialCategories }: CorePillarsSectionProps) {
+  const [divisionCategories, setDivisionCategories] = useState<Record<string, string[]> | null>(
+    initialCategories ?? null
+  );
 
   useEffect(() => {
     let isMounted = true;
-    fetch("/api/categories")
-      .then((res) => res.json())
-      .then((data) => {
-        if (!isMounted || !data.success || !Array.isArray(data.categories)) return;
-        const grouped: Record<string, string[]> = {};
-        for (const cat of data.categories) {
-          const divKey = cat.division === "packaging" ? "packaging-solutions" : cat.division;
-          if (!grouped[divKey]) grouped[divKey] = [];
-          if (grouped[divKey].length < 6 && cat.name) {
-            grouped[divKey].push(cat.name);
+    const syncCategories = () => {
+      fetch("/api/categories", { cache: "no-store" })
+        .then((res) => res.json())
+        .then((data) => {
+          if (!isMounted || !data.success || !Array.isArray(data.categories)) return;
+          const grouped: Record<string, string[]> = {};
+          for (const cat of data.categories) {
+            const divKey = cat.division === "packaging" ? "packaging-solutions" : cat.division;
+            if (!grouped[divKey]) grouped[divKey] = [];
+            if (grouped[divKey].length < 6 && cat.name) {
+              grouped[divKey].push(cat.name);
+            }
           }
-        }
-        setDivisionCategories(grouped);
-      })
-      .catch(() => {});
+          setDivisionCategories(grouped);
+        })
+        .catch(() => {
+          if (isMounted && divisionCategories === null) {
+            setDivisionCategories({});
+          }
+        });
+    };
 
+    if (!initialCategories) {
+      syncCategories();
+    }
+    window.addEventListener("focus", syncCategories);
     return () => {
       isMounted = false;
+      window.removeEventListener("focus", syncCategories);
     };
-  }, []);
+  }, [initialCategories]);
 
   return (
     <section id="core-pillars" className="py-14 sm:py-20 bg-slate-50/70 border-b border-slate-200">
@@ -157,22 +174,29 @@ export default function CorePillarsSection() {
                       Key Capabilities &amp; Products:
                     </p>
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                      {(divisionCategories[pillar.id]?.length
-                        ? divisionCategories[pillar.id]
-                        : pillar.sampleProducts
-                      )
-                        .slice(0, 6)
-                        .map((prod, idx) => (
-                        <div
-                          key={idx}
-                          className="flex items-center gap-2 bg-slate-50/80 hover:bg-blue-50/50 rounded-[4px] px-2.5 py-1.5 border border-slate-200/70 hover:border-blue-200 transition-colors"
-                        >
-                          <CheckCircle2 className="w-3.5 h-3.5 text-[#0066CC] shrink-0" />
-                          <span className="text-xs text-slate-700 font-medium truncate" title={prod}>
-                            {prod}
-                          </span>
-                        </div>
-                      ))}
+                      {divisionCategories === null
+                        ? Array.from({ length: 6 }).map((_, idx) => (
+                            <div
+                              key={idx}
+                              className="h-[30px] rounded-[4px] bg-slate-100 animate-pulse border border-slate-200/60"
+                            />
+                          ))
+                        : (divisionCategories[pillar.id]?.length
+                            ? divisionCategories[pillar.id]
+                            : pillar.sampleProducts
+                          )
+                            .slice(0, 6)
+                            .map((prod, idx) => (
+                              <div
+                                key={idx}
+                                className="flex items-center gap-2 bg-slate-50/80 hover:bg-blue-50/50 rounded-[4px] px-2.5 py-1.5 border border-slate-200/70 hover:border-blue-200 transition-colors"
+                              >
+                                <CheckCircle2 className="w-3.5 h-3.5 text-[#0066CC] shrink-0" />
+                                <span className="text-xs text-slate-700 font-medium truncate" title={prod}>
+                                  {prod}
+                                </span>
+                              </div>
+                            ))}
                     </div>
                   </div>
                 </div>

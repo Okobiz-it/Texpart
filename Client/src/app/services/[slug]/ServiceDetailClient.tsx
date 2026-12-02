@@ -21,7 +21,7 @@ interface ServiceDetailClientProps {
   service: ServiceDetail;
 }
 
-const ITEMS_PER_PAGE = 18;
+const ITEMS_PER_PAGE = 20;
 
 function ServiceDetailClientInner({ service }: ServiceDetailClientProps) {
   const { openQuote } = useQuote();
@@ -238,7 +238,7 @@ function ServiceDetailClientInner({ service }: ServiceDetailClientProps) {
   };
 
   return (
-    <div className="bg-white min-h-screen text-[#0A2540]">
+    <div className="bg-slate-50 text-[#0A2540]">
       {/* 1. HERO BANNER */}
       <section className="pt-32 sm:pt-36 pb-14 sm:pb-16 bg-gradient-to-r from-[#061730] via-[#0A2540] to-[#003B73] text-white border-b border-white/10">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
