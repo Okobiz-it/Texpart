@@ -350,73 +350,25 @@ export default function QuoteModal() {
                   />
                 </div>
 
-                {/* 9. Upload Artwork / Specification */}
+                {/* 9. Artwork / Specification Link */}
                 <div className="sm:col-span-2">
                   <label className="block text-xs font-heading font-bold uppercase tracking-wider text-[#0A2540] mb-1">
-                    Upload Artwork / Specification
+                    Artwork / Specification Link (Google Drive, OneDrive, Mega, etc.)
                   </label>
-                  
-                  {artworkUrl ? (
-                    <div className="flex items-center justify-between p-3 bg-blue-50/70 border border-blue-200 rounded-[4px]">
-                      <div className="flex items-center gap-2.5 min-w-0">
-                        <FileText className="w-5 h-5 text-[#0066CC] shrink-0" />
-                        <div className="min-w-0">
-                          <p className="text-xs font-semibold text-[#0A2540] truncate">
-                            {artworkName || "Uploaded Specification File"}
-                          </p>
-                          <a
-                            href={artworkUrl}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="text-[11px] text-[#0066CC] hover:underline"
-                          >
-                            View File
-                          </a>
-                        </div>
-                      </div>
-                      <button
-                        type="button"
-                        onClick={handleRemoveArtwork}
-                        className="p-1.5 text-rose-500 hover:text-rose-700 hover:bg-rose-50 rounded-[4px] transition-colors"
-                        title="Remove file"
-                      >
-                        <Trash2 className="w-4 h-4" />
-                      </button>
-                    </div>
-                  ) : (
-                    <div className="relative border-2 border-dashed border-slate-200 hover:border-[#0066CC] rounded-[4px] p-4 text-center transition-colors bg-slate-50/50">
-                      <input
-                        ref={fileInputRef}
-                        type="file"
-                        accept=".pdf,.ai,.eps,.cdr,.png,.jpg,.jpeg,.zip,.rar"
-                        onChange={handleArtworkFileChange}
-                        disabled={isUploadingArtwork}
-                        className="absolute inset-0 w-full h-full opacity-0 cursor-pointer disabled:cursor-not-allowed"
-                      />
-                      <div className="flex flex-col items-center justify-center pointer-events-none">
-                        {isUploadingArtwork ? (
-                          <div className="flex items-center gap-2 text-xs text-[#0066CC] font-semibold">
-                            <Loader2 className="w-4 h-4 animate-spin" />
-                            <span>Uploading artwork to secure storage...</span>
-                          </div>
-                        ) : (
-                          <>
-                            <Upload className="w-6 h-6 text-[#0066CC] mb-1" />
-                            <p className="text-xs font-heading font-bold text-[#0A2540]">
-                              Click or drag artwork / specification file here
-                            </p>
-                            <p className="text-[11px] text-slate-400 mt-0.5">
-                              Accepts PDF, AI, EPS, CDR, PNG, JPG, or ZIP (up to 20MB)
-                            </p>
-                          </>
-                        )}
-                      </div>
-                    </div>
-                  )}
-
-                  {uploadError && (
-                    <p className="text-[11px] text-rose-500 mt-1 font-medium">{uploadError}</p>
-                  )}
+                  <input
+                    type="url"
+                    value={artworkUrl}
+                    onChange={(e) => {
+                      const val = e.target.value;
+                      setArtworkUrl(val);
+                      setArtworkName(val.trim() ? "External Artwork / Specification Link" : "");
+                    }}
+                    placeholder="https://drive.google.com/... or https://1drv.ms/... or https://mega.nz/..."
+                    className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-[4px] text-xs text-[#0A2540] focus:bg-white focus:outline-none focus:border-[#0066CC] transition-all"
+                  />
+                  <p className="text-[11px] text-slate-400 mt-1">
+                    Paste a shareable link from Google Drive, OneDrive, Mega, Dropbox, or any cloud storage.
+                  </p>
                 </div>
 
                 {/* 10. Specification / Detailed Instructions with RichTextEditor */}
@@ -450,7 +402,7 @@ export default function QuoteModal() {
                 </button>
                 <button
                   type="submit"
-                  disabled={isSubmitting || isUploadingArtwork}
+                  disabled={isSubmitting}
                   className="px-6 py-2.5 rounded-[4px] font-heading text-xs font-bold uppercase transition-all inline-flex items-center gap-1.5 text-white bg-[#0066CC] hover:bg-[#0052CC] shadow-sm disabled:opacity-60 cursor-pointer"
                 >
                   {isSubmitting ? (

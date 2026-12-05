@@ -157,7 +157,7 @@ export default function WorkPage() {
                       onClick={openGeneralQuote}
                       className="inline-flex items-center gap-1 px-3 py-1.5 rounded-[4px] bg-slate-100 hover:bg-[#0066CC] hover:text-white text-[#0A2540] text-xs font-heading font-bold uppercase tracking-wider transition-colors cursor-pointer"
                     >
-                      <span>Inquire</span>
+                      <span>Request a Quote</span>
                     </button>
                   </div>
                 </div>

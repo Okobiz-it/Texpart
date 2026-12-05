@@ -13,6 +13,10 @@ import {
   Download,
 } from "lucide-react";
 import { QuotationPrintSheet } from "@/components/quotation/quotation-print-sheet";
+import {
+  DEFAULT_SOFTWARE_ROWS,
+  DEFAULT_UNIFIED_TERMS_AND_CONDITIONS,
+} from "@/components/quotation/quotation-defaults";
 
 export default function QuotationPrintPage() {
   const params = useParams();
@@ -33,7 +37,24 @@ export default function QuotationPrintPage() {
         if (!res.ok || !data.success || !data.data) {
           throw new Error(data.error || "Failed to load quotation");
         }
-        setQuotation(data.data);
+        const raw = data.data;
+        const hasAnyNarrative = Boolean(
+          (raw.terms_conditions && raw.terms_conditions.trim().length > 0) ||
+            (raw.project_breakdown && raw.project_breakdown.trim().length > 0) ||
+            (raw.client_requirements && raw.client_requirements.trim().length > 0) ||
+            (raw.deliverables && raw.deliverables.trim().length > 0) ||
+            (raw.additional_notes && raw.additional_notes.trim().length > 0)
+        );
+        setQuotation({
+          ...raw,
+          software_rows:
+            Array.isArray(raw.software_rows) && raw.software_rows.length > 0
+              ? raw.software_rows
+              : DEFAULT_SOFTWARE_ROWS,
+          terms_conditions: hasAnyNarrative
+            ? raw.terms_conditions || ""
+            : DEFAULT_UNIFIED_TERMS_AND_CONDITIONS,
+        });
       } catch (err: any) {
         setError(err.message || "Failed to load quotation");
       } finally {

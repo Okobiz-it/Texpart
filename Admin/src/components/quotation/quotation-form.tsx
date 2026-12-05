@@ -124,7 +124,7 @@ export default function QuotationForm({
 
   // Signatory
   const [signatoryName, setSignatoryName] = useState(
-    initialData?.company_signatory_name || "Md. Sorower Jahan"
+    initialData?.company_signatory_name || "Md. Tarkik Hasan"
   );
   const [signatoryTitle, setSignatoryTitle] = useState(
     initialData?.company_signatory_title || "Managing Director, Texpart Ltd."
@@ -499,7 +499,7 @@ export default function QuotationForm({
                   type="text"
                   value={signatoryName}
                   onChange={(e) => setSignatoryName(e.target.value)}
-                  placeholder="e.g. Md. Sorower Jahan"
+                  placeholder="e.g. Md. Tarkik Hasan"
                   className="w-full h-9 px-3 text-xs rounded-[4px] border border-slate-200 focus:outline-none focus:border-[#0066CC]"
                 />
               </div>

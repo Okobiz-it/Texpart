@@ -12,7 +12,7 @@ export const SignatoryBlock: React.FC<{ data: QuotationPrintData }> = ({ data })
         <div className="text-[12px] text-zinc-500 mb-6">Sincerely,</div>
         <div className="w-48 border-b border-zinc-900 mb-1" />
         <div className="font-bold text-zinc-900 text-[13.5px]">
-          {data.company_signatory_name || "Md. Sorower Jahan"}
+          {data.company_signatory_name || "Md. Tarkik Hasan"}
         </div>
         <div className="text-zinc-600 text-[11px] font-medium">
           {data.company_signatory_title || "Managing Director, Texpart Ltd."}

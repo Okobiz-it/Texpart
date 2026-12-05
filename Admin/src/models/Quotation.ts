@@ -76,7 +76,7 @@ const QuotationSchema = new Schema<IQuotation>(
     deliverables: { type: String, default: "" },
     additional_notes: { type: String, default: "" },
 
-    company_signatory_name: { type: String, default: "Md. Sorower Jahan" },
+    company_signatory_name: { type: String, default: "Md. Tarkik Hasan" },
     company_signatory_title: { type: String, default: "Managing Director, Texpart Ltd." },
     company_phone: { type: String, default: "+880 1711-234567" },
     company_email: { type: String, default: "info@texpartbd.com" },

@@ -138,6 +138,20 @@ export const QuotationPrintSheet: React.FC<QuotationPrintSheetProps> = ({
       ? data.in_words
       : numberToWords(grandTotalValue);
 
+  const safePages: QuotationPageModel[] =
+    pages && pages.length > 0
+      ? pages
+      : [
+          {
+            pageNumber: 1,
+            isFirstPage: true,
+            isLastPage: true,
+            tableChunk: null,
+            narrativeHtml: "",
+            showSignatory: true,
+          },
+        ];
+
   return (
     <div
       ref={rootRef}
@@ -146,7 +160,7 @@ export const QuotationPrintSheet: React.FC<QuotationPrintSheetProps> = ({
     >
       <style dangerouslySetInnerHTML={{ __html: QUOTATION_CSS }} />
 
-      {pages.map((page) => (
+      {safePages.map((page) => (
         <QuotationPageShell
           key={`quotation-page-${page.pageNumber}`}
           data={data}
