@@ -33,7 +33,7 @@ import { useSyncedVerticals } from "@/hooks/useSyncedVerticals";
 export default function Header() {
   const [isScrolled, setIsScrolled] = useState(false);
   const [isWorkMenuOpen, setIsWorkMenuOpen] = useState(false);
-  const [selectedWorkId, setSelectedWorkId] = useState<string>("commercial-printing");
+  const [selectedWorkId, setSelectedWorkId] = useState<string>("garments-accessories");
   const [activeCategoryParam, setActiveCategoryParam] = useState<string>("");
   const dropdownTimerRef = useRef<NodeJS.Timeout | null>(null);
 

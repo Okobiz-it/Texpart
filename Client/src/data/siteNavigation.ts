@@ -160,16 +160,6 @@ export interface WorkVertical {
 // 4 Core Work Verticals for Header Mega Menu
 export const OUR_WORK_VERTICALS: WorkVertical[] = [
   {
-    id: "commercial-printing",
-    name: "Commercial Printing",
-    slug: "commercial-printing",
-    href: "/commercial-printing",
-    subtitle: "High-precision offset, catalogues, diaries & publications",
-    icon: "printer",
-    badge: "20 Categories",
-    items: COMMERCIAL_PRINTING_ITEMS,
-  },
-  {
     id: "garments-accessories",
     name: "Garments Accessories",
     slug: "garments-accessories",
@@ -178,6 +168,16 @@ export const OUR_WORK_VERTICALS: WorkVertical[] = [
     icon: "shirt",
     badge: "24 Categories",
     items: GARMENTS_ACCESSORIES_ITEMS,
+  },
+  {
+    id: "commercial-printing",
+    name: "Commercial Printing",
+    slug: "commercial-printing",
+    href: "/commercial-printing",
+    subtitle: "High-precision offset, catalogues, diaries & publications",
+    icon: "printer",
+    badge: "20 Categories",
+    items: COMMERCIAL_PRINTING_ITEMS,
   },
   {
     id: "packaging",

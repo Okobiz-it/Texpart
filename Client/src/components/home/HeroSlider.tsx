@@ -54,7 +54,7 @@ export default function HeroSlider() {
 
   return (
     <section
-      className="relative pt-[64px] sm:pt-[68px] lg:pt-[76px] bg-white border-b border-slate-200 overflow-hidden group"
+      className="relative pt-[60px] sm:pt-[68px] lg:pt-[72px] bg-white border-b border-slate-200 overflow-hidden group"
       onMouseEnter={() => setIsPaused(true)}
       onMouseLeave={() => setIsPaused(false)}
     >

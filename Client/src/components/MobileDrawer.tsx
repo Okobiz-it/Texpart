@@ -22,7 +22,7 @@ export default function MobileDrawer() {
   const workVerticals = useSyncedVerticals();
 
   const [workOpen, setWorkOpen] = useState(true);
-  const [openVertical, setOpenVertical] = useState<string | null>("commercial-printing");
+  const [openVertical, setOpenVertical] = useState<string | null>("garments-accessories");
 
   const toggleVertical = (id: string) => {
     setOpenVertical((prev) => (prev === id ? null : id));
