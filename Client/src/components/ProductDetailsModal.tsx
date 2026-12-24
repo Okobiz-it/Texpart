@@ -25,7 +25,9 @@ export default function ProductDetailsModal() {
   const images =
     selectedProduct.galleryImages && selectedProduct.galleryImages.length > 0
       ? selectedProduct.galleryImages
-      : [selectedProduct.image || "/images/products/range-labels.jpg"];
+      : selectedProduct.image
+        ? [selectedProduct.image]
+        : [];
 
   const handleRequestQuote = () => {
     const prod = selectedProduct;

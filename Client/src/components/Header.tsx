@@ -106,6 +106,7 @@ export default function Header() {
   const isHomeActive = () => pathname === "/";
   const isAboutActive = () => pathname.startsWith("/about");
   const isCapabilitiesActive = () => pathname.startsWith("/capabilities");
+  const isGalleryActive = () => pathname.startsWith("/gallery");
   const isWorkActive = () =>
     pathname.startsWith("/work") ||
     pathname.startsWith("/services") ||
@@ -113,8 +114,7 @@ export default function Header() {
     pathname.startsWith("/commercial-printing") ||
     pathname.startsWith("/garments-accessories") ||
     pathname.startsWith("/packaging") ||
-    pathname.startsWith("/promotional-products") ||
-    pathname.startsWith("/gallery");
+    pathname.startsWith("/promotional-products");
   const isContactActive = () => pathname.startsWith("/contact");
 
   // Selected vertical in OUR WORK mega menu
@@ -209,11 +209,11 @@ export default function Header() {
             : "border-slate-150 shadow-xs py-1.5 sm:py-2"
         }`}
       >
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-6">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-3 xl:gap-6">
           {/* 1. LEFT: OFFICIAL LOGO */}
           <div className="flex items-center shrink-0">
             <Link href="/" className="flex items-center group">
-              <div className="relative w-52 sm:w-60 md:w-64 h-12 sm:h-14 transition-transform duration-200">
+              <div className="relative w-44 sm:w-52 lg:w-48 xl:w-64 h-12 sm:h-14 transition-transform duration-200">
                 <Image
                   src="/nav-logo.png"
                   alt="Texpart — Design & Accessories"
@@ -226,11 +226,11 @@ export default function Header() {
           </div>
 
           {/* 2. CENTER: CLEAN UNCLUTTERED MAIN NAVIGATION */}
-          <div className="hidden lg:flex items-center gap-1.5 sm:gap-2 xl:gap-2.5 text-[13px] font-heading font-bold uppercase tracking-wider">
+          <div className="hidden lg:flex items-center gap-0.5 xl:gap-1.5 text-[11.5px] xl:text-[12.5px] font-heading font-bold uppercase tracking-wide xl:tracking-wider">
             {/* 1. HOME */}
             <Link
               href="/"
-              className={`px-3 py-2 rounded-[4px] transition-colors ${
+              className={`whitespace-nowrap px-2 xl:px-3 py-2 rounded-[4px] transition-colors ${
                 isHomeActive()
                   ? "text-[#0066CC] font-black bg-blue-50/70"
                   : "text-[#0A2540] hover:text-[#0066CC] hover:bg-slate-50"
@@ -242,7 +242,7 @@ export default function Header() {
             {/* 2. ABOUT TEXPART */}
             <Link
               href="/about"
-              className={`px-3 py-2 rounded-[4px] transition-colors ${
+              className={`whitespace-nowrap px-2 xl:px-3 py-2 rounded-[4px] transition-colors ${
                 isAboutActive()
                   ? "text-[#0066CC] font-black bg-blue-50/70"
                   : "text-[#0A2540] hover:text-[#0066CC] hover:bg-slate-50"
@@ -259,7 +259,7 @@ export default function Header() {
             >
               <Link
                 href="/work"
-                className={`inline-flex items-center gap-1 px-3 py-2 rounded-[4px] transition-colors ${
+                className={`whitespace-nowrap inline-flex items-center gap-1 px-2 xl:px-3 py-2 rounded-[4px] transition-colors ${
                   isWorkActive() || isWorkMenuOpen
                     ? "text-[#0066CC] font-black bg-blue-50/70"
                     : "text-[#0A2540] hover:text-[#0066CC] hover:bg-slate-50"
@@ -277,7 +277,7 @@ export default function Header() {
             {/* 4. OUR CAPABILITIES (DIRECT LINK, NO DROPDOWN) */}
             <Link
               href="/capabilities"
-              className={`px-3 py-2 rounded-[4px] transition-colors ${
+              className={`whitespace-nowrap px-2 xl:px-3 py-2 rounded-[4px] transition-colors ${
                 isCapabilitiesActive()
                   ? "text-[#0066CC] font-black bg-blue-50/70"
                   : "text-[#0A2540] hover:text-[#0066CC] hover:bg-slate-50"
@@ -286,10 +286,22 @@ export default function Header() {
               OUR CAPABILITIES
             </Link>
 
-            {/* 5. CONTACT */}
+            {/* 5. GALLERY */}
+            <Link
+              href="/gallery"
+              className={`whitespace-nowrap px-2 xl:px-3 py-2 rounded-[4px] transition-colors ${
+                isGalleryActive()
+                  ? "text-[#0066CC] font-black bg-blue-50/70"
+                  : "text-[#0A2540] hover:text-[#0066CC] hover:bg-slate-50"
+              }`}
+            >
+              GALLERY
+            </Link>
+
+            {/* 6. CONTACT */}
             <Link
               href="/contact"
-              className={`px-3 py-2 rounded-[4px] transition-colors ${
+              className={`whitespace-nowrap px-2 xl:px-3 py-2 rounded-[4px] transition-colors ${
                 isContactActive()
                   ? "text-[#0066CC] font-black bg-blue-50/70"
                   : "text-[#0A2540] hover:text-[#0066CC] hover:bg-slate-50"
@@ -304,7 +316,7 @@ export default function Header() {
             {/* Request a Quote CTA */}
             <button
               onClick={openGeneralQuote}
-              className="hidden sm:inline-flex items-center gap-1.5 bg-[#0066CC] hover:bg-[#0052CC] text-white px-5 py-2.5 rounded-[4px] font-heading text-xs font-bold uppercase tracking-wider transition-all shadow-sm cursor-pointer"
+              className="hidden sm:inline-flex items-center gap-1.5 whitespace-nowrap bg-[#0066CC] hover:bg-[#0052CC] text-white px-3.5 xl:px-5 py-2 xl:py-2.5 rounded-[4px] font-heading text-[11px] xl:text-xs font-bold uppercase tracking-wider transition-all shadow-sm cursor-pointer"
             >
               <span>Request a Quote</span>
               <ArrowRight className="w-3.5 h-3.5" />

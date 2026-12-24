@@ -29,7 +29,10 @@ export async function GET(req: NextRequest) {
       meta: doc.meta || "",
     }));
 
-    return NextResponse.json({ success: true, data: formatted });
+    return NextResponse.json(
+      { success: true, data: formatted },
+      { headers: { "Cache-Control": "no-store, max-age=0" } }
+    );
   } catch (error: any) {
     console.error("GET /api/gallery error:", error);
     return NextResponse.json(

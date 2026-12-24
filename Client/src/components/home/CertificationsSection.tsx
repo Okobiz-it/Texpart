@@ -7,14 +7,15 @@ export default function CertificationsSection() {
   const [certifications, setCertifications] = useState<any[]>([]);
   const [isReady, setIsReady] = useState(false);
   const [isVisible, setIsVisible] = useState(false);
+  const [loadedImages, setLoadedImages] = useState<Record<string, boolean>>({});
 
   useEffect(() => {
     let isMounted = true;
     async function loadData() {
       try {
         const [settingsRes, certsRes] = await Promise.all([
-          fetch("/api/settings").then((r) => r.json()).catch(() => ({})),
-          fetch("/api/partners?category=certification").then((r) => r.json()).catch(() => ({})),
+          fetch("/api/settings", { cache: "no-store" }).then((r) => r.json()).catch(() => ({})),
+          fetch("/api/partners?category=certification", { cache: "no-store" }).then((r) => r.json()).catch(() => ({})),
         ]);
 
         if (!isMounted) return;
@@ -43,7 +44,10 @@ export default function CertificationsSection() {
     };
   }, []);
 
-  // Do not display anything (neither the section shell nor any loading indicator) if disabled or not yet resolved
+  const markLoaded = (src: string) => {
+    setLoadedImages((prev) => (prev[src] ? prev : { ...prev, [src]: true }));
+  };
+
   if (!isReady || !isVisible) {
     return null;
   }
@@ -82,21 +86,34 @@ export default function CertificationsSection() {
                     className="flex shrink-0 gap-4 sm:gap-6 pr-4 sm:pr-6"
                     aria-hidden={trackIdx === 1}
                   >
-                    {trackItems.map((cert, idx) => (
-                      <div
-                        key={`${trackIdx}-${cert._id || cert.id || idx}-${idx}`}
-                        className="w-28 sm:w-32 h-28 sm:h-32 bg-white border border-slate-200 hover:border-[#0066CC] rounded-[4px] p-3 flex items-center justify-center flex-shrink-0 shadow-sm transition-all duration-200 hover:scale-110 hover:shadow-md cursor-pointer z-10"
-                      >
-                        <div className="relative w-full h-full">
-                          <Image
-                            src={cert.logoUrl || cert.image || "/placeholder.jpg"}
-                            alt={cert.name || "Certification"}
-                            fill
-                            className="object-contain"
-                          />
+                    {trackItems.map((cert, idx) => {
+                      const src = cert.logoUrl || cert.image || "";
+                      const isLoaded = Boolean(src && loadedImages[src]);
+                      return (
+                        <div
+                          key={`${trackIdx}-${cert._id || cert.id || idx}-${idx}`}
+                          className="w-28 sm:w-32 h-28 sm:h-32 bg-white border border-slate-200 hover:border-[#0066CC] rounded-[4px] p-3 flex items-center justify-center flex-shrink-0 shadow-sm transition-all duration-200 hover:scale-110 hover:shadow-md cursor-pointer z-10"
+                        >
+                          <div className="relative w-full h-full">
+                            {!isLoaded && (
+                              <div className="absolute inset-0 rounded-[2px] bg-slate-200/80 animate-pulse" />
+                            )}
+                            {src && (
+                              <Image
+                                src={src}
+                                alt={cert.name || "Certification"}
+                                fill
+                                className={`object-contain transition-opacity duration-300 ${
+                                  isLoaded ? "opacity-100" : "opacity-0"
+                                }`}
+                                onLoad={() => markLoaded(src)}
+                                onError={() => markLoaded(src)}
+                              />
+                            )}
+                          </div>
                         </div>
-                      </div>
-                    ))}
+                      );
+                    })}
                   </div>
                 );
               })}

@@ -64,13 +64,23 @@ export default function QuotationForm({
       : DEFAULT_SOFTWARE_ROWS
   );
 
-  // Pricing
-  const [grandTotal, setGrandTotal] = useState<number | string>(
-    initialData?.grand_total || initialData?.software_amount || 35000
-  );
+  // Pricing (Grand Total automatically calculated from scope row amounts)
+  const calculatedGrandTotal = React.useMemo(() => {
+    return softwareRows.reduce((sum, row) => {
+      if (row.amount === undefined || row.amount === null || row.amount === "") return sum;
+      const num = parseFloat(String(row.amount).replace(/[^0-9.-]/g, ""));
+      return sum + (isNaN(num) ? 0 : num);
+    }, 0);
+  }, [softwareRows]);
+
   const [inWords, setInWords] = useState(
-    initialData?.in_words || numberToWords(35000)
+    initialData?.in_words || numberToWords(calculatedGrandTotal)
   );
+
+  // Auto-sync Amount in Words whenever row prices change
+  useEffect(() => {
+    setInWords(numberToWords(calculatedGrandTotal));
+  }, [calculatedGrandTotal]);
 
   // Terms & narrative
   const [termsAndConditions, setTermsAndConditions] = useState(
@@ -158,15 +168,6 @@ export default function QuotationForm({
     }
   }, [isEdit, refNo]);
 
-  // Sync grand total with in-words
-  const handleGrandTotalChange = (val: string) => {
-    setGrandTotal(val);
-    const num = parseFloat(val.replace(/[^0-9.-]/g, ""));
-    if (!isNaN(num)) {
-      setInWords(numberToWords(num));
-    }
-  };
-
   // Scope rows mutations
   const handleUpdateRow = (
     index: number,
@@ -187,6 +188,7 @@ export default function QuotationForm({
         sl: prev.length + 1,
         scope: "",
         particulars: "",
+        amount: "",
       },
     ]);
   };
@@ -215,8 +217,8 @@ export default function QuotationForm({
     subject,
     software_columns: DEFAULT_SOFTWARE_COLUMNS,
     software_rows: softwareRows,
-    software_amount: Number(grandTotal) || 0,
-    grand_total: Number(grandTotal) || 0,
+    software_amount: calculatedGrandTotal,
+    grand_total: calculatedGrandTotal,
     in_words: inWords,
     terms_conditions: termsAndConditions,
     company_signatory_name: signatoryName,
@@ -379,28 +381,19 @@ export default function QuotationForm({
               onRemoveRow={handleRemoveRow}
             />
 
-            {/* Financial Calculations */}
+            {/* Financial Calculations (Auto-calculated from row amounts) */}
             <div className="pt-3 border-t border-slate-100 space-y-3">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-slate-50 p-4 rounded-[4px] border border-slate-200">
-                <div className="space-y-1">
-                  <label className="text-xs font-heading font-bold text-slate-700">
-                    Total Quotation Amount (৳ BDT) <span className="text-rose-500">*</span>
-                  </label>
-                  <input
-                    type="number"
-                    value={grandTotal}
-                    onChange={(e) => handleGrandTotalChange(e.target.value)}
-                    placeholder="e.g. 35000"
-                    className="w-48 h-9 px-3 text-sm rounded-[4px] border border-slate-200 focus:outline-none focus:border-[#0066CC] font-bold text-slate-900 bg-white"
-                  />
-                </div>
+                <p className="text-xs text-slate-500">
+                  Grand total is automatically calculated from the individual row prices above.
+                </p>
 
-                <div className="text-right">
+                <div className="text-right shrink-0">
                   <span className="text-[11px] font-heading font-bold uppercase tracking-wider text-slate-400 block">
                     Calculated Grand Total
                   </span>
                   <span className="text-xl font-heading font-black text-[#0066CC]">
-                    ৳ {Number(grandTotal || 0).toLocaleString("en-IN")}/-
+                    ৳ {calculatedGrandTotal.toLocaleString("en-IN")}/-
                   </span>
                 </div>
               </div>

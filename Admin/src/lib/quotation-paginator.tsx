@@ -202,7 +202,17 @@ export async function paginateMeasured(data: QuotationPrintData): Promise<Quotat
       ? format(new Date(data.quote_date), "d MMMM, yyyy")
       : format(new Date(), "d MMMM, yyyy");
 
-    const grandTotalValue = data.grand_total || data.software_amount || 0;
+    const hasRowAmounts =
+      Array.isArray(data.software_rows) &&
+      data.software_rows.some(
+        (r) => r.amount !== undefined && r.amount !== null && String(r.amount).trim() !== ""
+      );
+    const grandTotalValue = hasRowAmounts
+      ? (data.software_rows || []).reduce((sum, r) => {
+          const num = parseFloat(String(r.amount ?? "").replace(/[^0-9.-]/g, ""));
+          return sum + (isNaN(num) ? 0 : num);
+        }, 0)
+      : data.grand_total || data.software_amount || 0;
     const formattedGrandTotal = formatPrice(grandTotalValue);
     const inWordsDisplay =
       data.in_words && data.in_words.trim().length > 0

@@ -305,7 +305,7 @@ export default function AdminExpandedNav({
           </div>
         </Link>
 
-        {/* 7. Incoming Quotations */}
+        {/* 7. Quotation Requests */}
         <Link
           href="/quotations/incoming"
           className={`w-full flex items-center justify-between gap-2 px-3 py-2.5 rounded-[4px] text-[13.5px] font-semibold transition-all ${
@@ -320,7 +320,7 @@ export default function AdminExpandedNav({
                 isIncomingQuotations ? "text-white" : "text-slate-400"
               }`}
             />
-            <span className="truncate">Incoming Quotations</span>
+            <span className="truncate">Quotation Requests</span>
           </div>
           {counts.newQuotations && counts.newQuotations > 0 ? (
             <span className="shrink-0 px-2 py-0.5 text-[10px] font-mono font-bold rounded-[4px] bg-rose-50 text-rose-600 border border-rose-200 leading-none">

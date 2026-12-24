@@ -120,7 +120,7 @@ export default function IncomingQuotationDetailsPage() {
   if (isLoading) {
     return (
       <div className="min-h-screen bg-[#F8FAFC]">
-        <AdminNavbar title="Incoming Quotation" subtitle="Loading..." />
+        <AdminNavbar title="Quotation Request" subtitle="Loading..." />
         <div className="flex flex-col items-center justify-center py-24">
           <Loader2 className="w-8 h-8 animate-spin text-[#0066CC] mb-3" />
           <p className="text-sm font-semibold text-slate-600">Loading inquiry details...</p>
@@ -132,7 +132,7 @@ export default function IncomingQuotationDetailsPage() {
   if (error || !inquiry) {
     return (
       <div className="min-h-screen bg-[#F8FAFC]">
-        <AdminNavbar title="Incoming Quotation" subtitle="Error" />
+        <AdminNavbar title="Quotation Request" subtitle="Error" />
         <div className="max-w-2xl mx-auto py-16 px-4 text-center">
           <AlertCircle className="w-12 h-12 text-rose-500 mx-auto mb-3" />
           <h2 className="text-xl font-heading font-bold text-slate-800">Inquiry Not Found</h2>
@@ -142,7 +142,7 @@ export default function IncomingQuotationDetailsPage() {
             className="inline-flex items-center gap-2 px-4 py-2 bg-[#0066CC] text-white text-xs font-heading font-bold rounded-[4px]"
           >
             <ArrowLeft className="w-4 h-4" />
-            <span>Back to Incoming Quotations</span>
+            <span>Back to Quotation Requests</span>
           </Link>
         </div>
       </div>
@@ -162,7 +162,7 @@ export default function IncomingQuotationDetailsPage() {
 
   return (
     <div className="min-h-screen bg-[#F8FAFC]">
-      <AdminNavbar title="Incoming Quotation" subtitle={`Inquiry #${id.slice(-6)}`} />
+      <AdminNavbar title="Quotation Request" subtitle={`Inquiry #${id.slice(-6)}`} />
 
       <div className="w-full px-6 sm:px-8 py-6 space-y-6">
         {/* Top Breadcrumb & Header Bar */}
@@ -174,7 +174,7 @@ export default function IncomingQuotationDetailsPage() {
                 className="hover:text-[#0066CC] flex items-center gap-1 transition-colors"
               >
                 <ArrowLeft className="w-3.5 h-3.5" />
-                <span>Incoming Quotations</span>
+                <span>Quotation Requests</span>
               </Link>
               <span>/</span>
               <span className="text-[#0A2540]">Inquiry Details</span>

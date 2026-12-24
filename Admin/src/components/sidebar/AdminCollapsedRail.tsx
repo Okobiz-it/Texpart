@@ -251,7 +251,7 @@ export default function AdminCollapsedRail({
           </div>
         </div>
 
-        {/* Incoming Quotations */}
+        {/* Quotation Requests */}
         <div className="relative group w-full flex justify-center">
           <Link
             href="/quotations/incoming"
@@ -267,7 +267,7 @@ export default function AdminCollapsedRail({
             ) : null}
           </Link>
           <div className="absolute left-full top-1/2 -translate-y-1/2 ml-2 px-2.5 py-1 bg-slate-900 text-white text-[11px] font-heading font-bold rounded shadow-lg whitespace-nowrap opacity-0 invisible pointer-events-none group-hover:opacity-100 group-hover:visible transition-all duration-150 z-50">
-            Incoming Quotations
+            Quotation Requests
           </div>
         </div>
 

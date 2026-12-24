@@ -1,37 +1,10 @@
-import { NextRequest, NextResponse } from "next/server";
+import { NextResponse } from "next/server";
 import { connectToDatabase } from "@/lib/mongodb";
 import HeroBanner from "@/models/HeroBanner";
 
 export const dynamic = "force-dynamic";
 
-const FALLBACK_BANNERS = [
-  {
-    id: "1",
-    src: "/banners/banner-1.jpg",
-    alt: "Texpart Garment Accessories Manufacturing",
-    title: "Texpart Garment Accessories",
-    subtitle: "Complete Trims, Buttons & Zippers Solutions",
-    linkUrl: "/garments-accessories",
-  },
-  {
-    id: "2",
-    src: "/banners/banner-2.jpg",
-    alt: "Texpart Apparel Trims & Sourcing",
-    title: "Apparel Trims & Sourcing",
-    subtitle: "Precision Engineering & Global Export Quality",
-    linkUrl: "/garments-accessories",
-  },
-  {
-    id: "3",
-    src: "/banners/banner-3.jpg",
-    alt: "Texpart Packaging & Commercial Printing",
-    title: "Packaging & Commercial Printing",
-    subtitle: "Luxury Rigid Boxes, Hangtags & Corporate Publications",
-    linkUrl: "/commercial-printing",
-  },
-];
-
-export async function GET(req: NextRequest) {
+export async function GET() {
   try {
     await connectToDatabase();
     const banners = await HeroBanner.find({ isActive: true })
@@ -39,7 +12,10 @@ export async function GET(req: NextRequest) {
       .lean();
 
     if (!banners || banners.length === 0) {
-      return NextResponse.json({ success: true, data: FALLBACK_BANNERS });
+      return NextResponse.json(
+        { success: true, data: [] },
+        { headers: { "Cache-Control": "no-store, max-age=0" } }
+      );
     }
 
     const formatted = banners.map((doc: any) => ({
@@ -48,13 +24,19 @@ export async function GET(req: NextRequest) {
       alt: doc.altText || doc.title || "Hero Banner",
       title: doc.title || "",
       subtitle: doc.subtitle || "",
-      linkUrl: (doc.linkUrl && !doc.linkUrl.includes("services")) ? doc.linkUrl : "",
+      linkUrl: doc.linkUrl && !doc.linkUrl.includes("services") ? doc.linkUrl : "",
       order: doc.order ?? 0,
     }));
 
-    return NextResponse.json({ success: true, data: formatted });
+    return NextResponse.json(
+      { success: true, data: formatted },
+      { headers: { "Cache-Control": "no-store, max-age=0" } }
+    );
   } catch (error: any) {
     console.error("GET /api/hero-banners error:", error);
-    return NextResponse.json({ success: true, data: FALLBACK_BANNERS });
+    return NextResponse.json(
+      { success: false, data: [] },
+      { status: 500, headers: { "Cache-Control": "no-store, max-age=0" } }
+    );
   }
 }

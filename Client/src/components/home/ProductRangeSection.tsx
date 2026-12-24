@@ -3,17 +3,18 @@
 import React, { useState, useEffect } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { ChevronRight, Loader2 } from "lucide-react";
+import { ChevronRight } from "lucide-react";
 
 export default function ProductRangeSection() {
   const [featuredList, setFeaturedList] = useState<any[]>([]);
   const [isLoading, setIsLoading] = useState(true);
+  const [loadedImages, setLoadedImages] = useState<Record<string, boolean>>({});
 
   useEffect(() => {
     let isMounted = true;
     async function loadFeatured() {
       try {
-        const res = await fetch("/api/featured-products");
+        const res = await fetch("/api/featured-products", { cache: "no-store" });
         const data = await res.json();
         if (isMounted && data.success) {
           if (Array.isArray(data.featuredProducts) && data.featuredProducts.length > 0) {
@@ -37,6 +38,10 @@ export default function ProductRangeSection() {
       isMounted = false;
     };
   }, []);
+
+  const markLoaded = (key: string) => {
+    setLoadedImages((prev) => (prev[key] ? prev : { ...prev, [key]: true }));
+  };
 
   return (
     <section id="product-range" className="py-10 sm:py-14 bg-white border-b border-slate-200">
@@ -63,42 +68,66 @@ export default function ProductRangeSection() {
           </Link>
         </div>
 
-        {/* 10 Featured Cards Grid */}
+        {/* 10 Featured Cards Grid with Skeleton Loading */}
         {isLoading ? (
-          <div className="py-16 bg-white rounded-[4px] border border-slate-200 flex flex-col items-center justify-center space-y-2">
-            <Loader2 className="w-6 h-6 text-[#0066CC] animate-spin" />
-            <span className="text-xs font-heading font-medium text-slate-500 uppercase tracking-wider">
-              Loading Featured Products...
-            </span>
+          <div
+            className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3 sm:gap-4"
+            aria-label="Loading featured products"
+            role="status"
+          >
+            {Array.from({ length: 10 }).map((_, idx) => (
+              <div
+                key={idx}
+                className="bg-white rounded-[4px] border border-slate-200 overflow-hidden flex flex-col animate-pulse"
+              >
+                <div className="w-full aspect-square bg-slate-200/80" />
+                <div className="p-2.5 border-t border-slate-100 flex items-center justify-center">
+                  <div className="h-3 w-3/4 rounded bg-slate-200/80" />
+                </div>
+              </div>
+            ))}
           </div>
         ) : featuredList.length === 0 ? (
           <div className="py-10 text-center text-xs text-slate-400 bg-slate-50 rounded-[4px]">
-            No featured products selected.
+            No featured products to show.
           </div>
         ) : (
           <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3 sm:gap-4">
-            {featuredList.slice(0, 10).map((item, idx) => (
-              <Link
-                key={item._id || item.id || idx}
-                href={item.href || `/products/${item.slug || item.id || item._id}`}
-                className="group bg-white rounded-[4px] border border-slate-200 hover:border-[#0066CC] overflow-hidden flex flex-col transition-all duration-200 hover:shadow-sm"
-              >
-                <div className="relative w-full aspect-square overflow-hidden bg-slate-100">
-                  <Image
-                    src={item.frontImage || item.image || item.logoUrl || "/placeholder.jpg"}
-                    alt={item.name}
-                    fill
-                    className="object-cover transition-transform duration-300 group-hover:scale-105"
-                    sizes="220px"
-                  />
-                </div>
-                <div className="p-2 sm:p-2.5 text-center bg-white border-t border-slate-100 flex-grow flex items-center justify-center">
-                  <h4 className="text-xs font-heading font-bold text-[#0A2540] group-hover:text-[#0066CC] transition-colors leading-tight">
-                    {item.name}
-                  </h4>
-                </div>
-              </Link>
-            ))}
+            {featuredList.slice(0, 10).map((item, idx) => {
+              const key = `${item._id || item.id || idx}-${item.frontImage || item.image || ""}`;
+              const isLoaded = Boolean(loadedImages[key]);
+              return (
+                <Link
+                  key={item._id || item.id || idx}
+                  href={item.href || `/products/${item.slug || item.id || item._id}`}
+                  className="group bg-white rounded-[4px] border border-slate-200 hover:border-[#0066CC] overflow-hidden flex flex-col transition-all duration-200 hover:shadow-sm"
+                >
+                  <div className="relative w-full aspect-square overflow-hidden bg-slate-100">
+                    {!isLoaded && (
+                      <div className="absolute inset-0 bg-slate-200/80 animate-pulse" />
+                    )}
+                    {(item.frontImage || item.image || item.logoUrl) && (
+                      <Image
+                        src={item.frontImage || item.image || item.logoUrl}
+                        alt={item.name}
+                        fill
+                        className={`object-cover transition-all duration-300 group-hover:scale-105 ${
+                          isLoaded ? "opacity-100" : "opacity-0"
+                        }`}
+                        sizes="220px"
+                        onLoad={() => markLoaded(key)}
+                        onError={() => markLoaded(key)}
+                      />
+                    )}
+                  </div>
+                  <div className="p-2 sm:p-2.5 text-center bg-white border-t border-slate-100 flex-grow flex items-center justify-center">
+                    <h4 className="text-xs font-heading font-bold text-[#0A2540] group-hover:text-[#0066CC] transition-colors leading-tight">
+                      {item.name}
+                    </h4>
+                  </div>
+                </Link>
+              );
+            })}
           </div>
         )}
       </div>

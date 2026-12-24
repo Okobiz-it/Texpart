@@ -109,7 +109,7 @@ export default function IncomingQuotationsPage() {
 
   return (
     <div className="min-h-screen bg-[#F8FAFC]">
-      <AdminNavbar title="Incoming Quotations" subtitle="Storefront Client Inquiries & Requests" />
+      <AdminNavbar title="Quotation Requests" subtitle="Storefront Client Inquiries & Requests" />
 
       <div className="w-full px-6 sm:px-8 py-6 space-y-6">
         {/* Header */}
@@ -117,7 +117,7 @@ export default function IncomingQuotationsPage() {
           <div className="space-y-1">
             <h1 className="text-xl sm:text-2xl font-heading font-black text-[#0A2540] tracking-tight flex items-center gap-2.5">
               <Inbox className="w-6 h-6 text-[#0066CC]" />
-              <span>Incoming Quotations</span>
+              <span>Quotation Requests</span>
             </h1>
             <p className="text-xs text-slate-500 font-medium">
               Review and process custom quotation requests submitted by clients via the storefront.
@@ -249,7 +249,7 @@ export default function IncomingQuotationsPage() {
                   <tr>
                     <td colSpan={7} className="py-12 text-center text-slate-400">
                       <Loader2 className="w-6 h-6 animate-spin mx-auto text-[#0066CC] mb-2" />
-                      Loading incoming quotations...
+                      Loading quotation requests...
                     </td>
                   </tr>
                 ) : paginatedItems.length === 0 ? (

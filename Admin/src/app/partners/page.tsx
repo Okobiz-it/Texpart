@@ -65,7 +65,21 @@ export default function ClientPartnersPage() {
     fetchSettings();
   }, []);
 
+  useEffect(() => {
+    if (!isLoading && partners.length === 0 && showSection) {
+      setShowSection(false);
+      fetch("/api/settings", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ show_clients_section: false }),
+      }).catch(() => {});
+    }
+  }, [isLoading, partners.length, showSection]);
+
   const handleToggleSectionVisibility = async () => {
+    if (!showSection && partners.length === 0) {
+      return;
+    }
     const nextVal = !showSection;
     setShowSection(nextVal);
     setIsUpdatingSetting(true);
@@ -167,7 +181,18 @@ export default function ClientPartnersPage() {
     try {
       const res = await fetch(`/api/partners/${id}`, { method: "DELETE" });
       if (res.ok) {
-        setPartners((prev) => prev.filter((p) => p.id !== id));
+        setPartners((prev) => {
+          const next = prev.filter((p) => p.id !== id);
+          if (next.length === 0 && showSection) {
+            setShowSection(false);
+            fetch("/api/settings", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ show_clients_section: false }),
+            }).catch(() => {});
+          }
+          return next;
+        });
       } else {
         alert("Failed to delete partner logo");
       }
@@ -233,6 +258,11 @@ export default function ClientPartnersPage() {
               <p className="text-xs text-slate-500 mt-0.5">
                 Toggle whether the &ldquo;Our Clients&rdquo; partner logo grid appears on the Home page, About page, and across the storefront.
               </p>
+              {!isLoading && partners.length === 0 && (
+                <p className="text-[11px] font-medium text-amber-700 mt-1">
+                  Add at least one client partner to enable this section.
+                </p>
+              )}
             </div>
           </div>
 
@@ -243,11 +273,17 @@ export default function ClientPartnersPage() {
             <button
               type="button"
               onClick={handleToggleSectionVisibility}
-              disabled={isUpdatingSetting}
-              className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none ${
+              disabled={isUpdatingSetting || isLoading || (!showSection && partners.length === 0)}
+              className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none disabled:opacity-50 disabled:cursor-not-allowed ${
                 showSection ? "bg-[#0066CC]" : "bg-slate-300"
               }`}
-              title={showSection ? "Click to hide from storefront" : "Click to show on storefront"}
+              title={
+                !showSection && partners.length === 0
+                  ? "Add at least one client partner to enable this section"
+                  : showSection
+                  ? "Click to hide from storefront"
+                  : "Click to show on storefront"
+              }
               aria-label="Toggle storefront section visibility"
             >
               <span

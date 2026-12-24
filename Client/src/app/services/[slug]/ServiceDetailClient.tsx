@@ -4,7 +4,6 @@ import React, { useState, useEffect, useCallback, Suspense } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { ServiceDetail } from "@/data/services";
-import { PRODUCTS } from "@/data/products";
 import { getCategorySlug, getCategoryNameFromSlug, DropdownItem } from "@/data/siteNavigation";
 import ProductCard from "@/components/ProductCard";
 import { useQuote } from "@/context/QuoteContext";
@@ -13,7 +12,6 @@ import {
   ChevronRight,
   Search,
   X,
-  Loader2,
   Layers,
 } from "lucide-react";
 
@@ -117,44 +115,19 @@ function ServiceDetailClientInner({ service }: ServiceDetailClientProps) {
     async function fetchProducts() {
       setIsLoading(true);
       try {
-        const res = await fetch(`/api/products?division=${service.slug}`);
+        const res = await fetch(`/api/products?division=${service.slug}`, { cache: "no-store" });
         const data = await res.json();
         if (isMounted) {
-          if (data.success && Array.isArray(data.products) && data.products.length > 0) {
+          if (data.success && Array.isArray(data.products)) {
             setProducts(data.products);
           } else {
-            // Intelligent fallback from PRODUCTS dataset based on division
-            let fallback: any[] = [];
-            if (service.slug === "commercial-printing") {
-              fallback = PRODUCTS.filter((p) => p.collectionId === "commercial");
-            } else if (service.slug === "garments-accessories") {
-              fallback = PRODUCTS.filter((p) => p.collectionId === "accessories");
-            } else if (service.slug === "packaging-solutions") {
-              fallback = PRODUCTS.filter(
-                (p) =>
-                  p.name.toLowerCase().includes("box") ||
-                  p.name.toLowerCase().includes("packaging") ||
-                  p.category.toLowerCase().includes("packaging") ||
-                  p.id === "boxes-cartons"
-              );
-            } else if (service.slug === "promotional-products") {
-              fallback = PRODUCTS.filter(
-                (p) =>
-                  p.collectionId === "commercial" ||
-                  p.name.toLowerCase().includes("calendar") ||
-                  p.name.toLowerCase().includes("notebook")
-              );
-            }
-            if (fallback.length === 0) {
-              fallback = PRODUCTS.slice(0, 8);
-            }
-            setProducts(fallback);
+            setProducts([]);
           }
         }
       } catch (err) {
         console.error("Failed to load products from API", err);
         if (isMounted) {
-          setProducts(PRODUCTS.slice(0, 8));
+          setProducts([]);
         }
       } finally {
         if (isMounted) {
@@ -368,13 +341,24 @@ function ServiceDetailClientInner({ service }: ServiceDetailClientProps) {
             </div>
           )}
 
-          {/* Loading State */}
+          {/* Loading State: Matching Product Card Skeleton Grid */}
           {isLoading ? (
-            <div className="bg-white border border-slate-200 rounded-[4px] py-20 px-4 text-center flex flex-col items-center justify-center space-y-3">
-              <Loader2 className="w-8 h-8 text-[#0066CC] animate-spin" />
-              <p className="text-xs font-heading font-bold text-slate-600 uppercase tracking-wider">
-                Loading products catalog...
-              </p>
+            <div
+              className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3 sm:gap-4"
+              aria-label="Loading products catalog"
+              role="status"
+            >
+              {Array.from({ length: 12 }).map((_, idx) => (
+                <div
+                  key={idx}
+                  className="bg-white rounded-[4px] border border-slate-200 overflow-hidden flex flex-col animate-pulse"
+                >
+                  <div className="w-full aspect-square bg-slate-200/80" />
+                  <div className="p-2.5 border-t border-slate-100 flex items-center justify-center">
+                    <div className="h-3 w-3/4 rounded bg-slate-200/80" />
+                  </div>
+                </div>
+              ))}
             </div>
           ) : filteredProducts.length === 0 ? (
             /* Elegant, Spacious Vector Empty State */
@@ -401,7 +385,15 @@ function ServiceDetailClientInner({ service }: ServiceDetailClientProps) {
                 No Products Found
               </h3>
               <p className="text-xs sm:text-sm text-slate-500 mt-2 max-w-lg mx-auto leading-relaxed font-normal">
-                No products currently match category &ldquo;<span className="text-[#0A2540] font-semibold">{selectedCategory}</span>&rdquo;. You can explore all items in {service.title} or request a custom manufactured production quote.
+                {selectedCategory !== "All" ? (
+                  <>
+                    No products currently match category &ldquo;<span className="text-[#0A2540] font-semibold">{selectedCategory}</span>&rdquo;. You can explore all items in {service.title} or request a custom manufactured production quote.
+                  </>
+                ) : (
+                  <>
+                    No products are currently available in {service.title}. Request a custom manufactured production quote and our team will assist you.
+                  </>
+                )}
               </p>
 
               <div className="flex flex-wrap items-center justify-center gap-3 mt-6">

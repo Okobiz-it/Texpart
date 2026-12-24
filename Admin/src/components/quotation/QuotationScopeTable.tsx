@@ -76,6 +76,17 @@ function SyncedSoftwareRow({
           rows={1}
         />
       </td>
+      <td className="py-2.5 px-3 border-r border-slate-200 align-top w-[140px]">
+        <input
+          type="number"
+          min="0"
+          step="any"
+          value={row.amount ?? ""}
+          onChange={(e) => onUpdate(index, "amount", e.target.value)}
+          placeholder="0"
+          className="w-full h-[38px] px-2.5 text-right text-xs font-bold text-slate-900 bg-white border border-slate-200 rounded-[4px] focus:outline-none focus:border-[#0066CC]"
+        />
+      </td>
       <td className="py-2.5 px-3 text-center align-middle w-[60px]">
         <button
           type="button"
@@ -132,6 +143,7 @@ export default function QuotationScopeTable({
               <th className="py-2.5 px-3 text-center border-r border-slate-200 w-[60px]">SL</th>
               <th className="py-2.5 px-3 border-r border-slate-200 w-[35%]">Scope of Work</th>
               <th className="py-2.5 px-3 border-r border-slate-200">Particulars &amp; Features</th>
+              <th className="py-2.5 px-3 text-right border-r border-slate-200 w-[140px]">Amount (৳)</th>
               <th className="py-2.5 px-3 text-center w-[60px]">Action</th>
             </tr>
           </thead>

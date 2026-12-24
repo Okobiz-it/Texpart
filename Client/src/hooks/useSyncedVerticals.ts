@@ -24,8 +24,14 @@ const DIVISION_TO_VERTICAL_ID: Record<string, string> = {
   "promotional-products": "promotional-products",
 };
 
+const EMPTY_VERTICALS: WorkVertical[] = OUR_WORK_VERTICALS.map((v) => ({
+  ...v,
+  badge: "",
+  items: [],
+}));
+
 export function useSyncedVerticals(): WorkVertical[] {
-  const [verticals, setVerticals] = useState<WorkVertical[]>(OUR_WORK_VERTICALS);
+  const [verticals, setVerticals] = useState<WorkVertical[]>(EMPTY_VERTICALS);
 
   const syncCategories = useCallback(async () => {
     try {
@@ -47,19 +53,16 @@ export function useSyncedVerticals(): WorkVertical[] {
 
       setVerticals(
         OUR_WORK_VERTICALS.map((v) => {
-          const syncedItems = grouped[v.id];
-          if (syncedItems && syncedItems.length > 0) {
-            return {
-              ...v,
-              badge: `${syncedItems.length} Categories`,
-              items: syncedItems,
-            };
-          }
-          return v;
+          const syncedItems = grouped[v.id] || [];
+          return {
+            ...v,
+            badge: syncedItems.length > 0 ? `${syncedItems.length} Categories` : "",
+            items: syncedItems,
+          };
         })
       );
     } catch {
-      // Keep static fallback if API fails
+      // Do not fall back to hardcoded subcategories
     }
   }, []);
 

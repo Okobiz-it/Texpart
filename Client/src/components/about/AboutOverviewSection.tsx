@@ -22,12 +22,6 @@ export default function AboutOverviewSection() {
           {/* Right Narrative (Exact Text Specified) */}
           <div className="lg:col-span-7 space-y-5">
             <div className="space-y-2">
-              <div className="inline-flex items-center gap-2">
-                <span className="w-8 h-[2px] bg-[#0066CC] inline-block" />
-                <span className="text-xs font-mono font-bold uppercase tracking-widest text-[#0066CC]">
-                  Corporate Profile
-                </span>
-              </div>
               <h1 className="text-2xl sm:text-3xl lg:text-4xl font-heading font-black text-[#0A2540] uppercase tracking-tight">
                 ABOUT TEXPART
               </h1>
@@ -44,10 +38,6 @@ export default function AboutOverviewSection() {
 
               <p>
                 Our approach goes beyond simply supplying products. We work to understand the customer&apos;s requirement, develop the appropriate solution, coordinate production, maintain consistency and deliver according to the agreed specification and timeline.
-              </p>
-
-              <p className="pt-1 text-[#0A2540] font-medium border-l-2 border-[#0066CC] pl-3.5 italic bg-blue-50/40 py-2.5 rounded-r-[4px]">
-                From a single customized requirement to recurring corporate orders, Texpart is committed to providing practical, competitive and dependable solutions.
               </p>
             </div>
           </div>

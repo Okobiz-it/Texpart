@@ -7,14 +7,15 @@ export default function ClientsSection() {
   const [clients, setClients] = useState<any[]>([]);
   const [isReady, setIsReady] = useState(false);
   const [isVisible, setIsVisible] = useState(false);
+  const [loadedImages, setLoadedImages] = useState<Record<string, boolean>>({});
 
   useEffect(() => {
     let isMounted = true;
     async function loadData() {
       try {
         const [settingsRes, clientsRes] = await Promise.all([
-          fetch("/api/settings").then((r) => r.json()).catch(() => ({})),
-          fetch("/api/partners?category=client").then((r) => r.json()).catch(() => ({})),
+          fetch("/api/settings", { cache: "no-store" }).then((r) => r.json()).catch(() => ({})),
+          fetch("/api/partners?category=client", { cache: "no-store" }).then((r) => r.json()).catch(() => ({})),
         ]);
 
         if (!isMounted) return;
@@ -43,7 +44,10 @@ export default function ClientsSection() {
     };
   }, []);
 
-  // Do not display anything (neither the section shell nor any loading indicator) if disabled or not yet resolved
+  const markLoaded = (src: string) => {
+    setLoadedImages((prev) => (prev[src] ? prev : { ...prev, [src]: true }));
+  };
+
   if (!isReady || !isVisible) {
     return null;
   }
@@ -68,21 +72,34 @@ export default function ClientsSection() {
           </div>
         ) : (
           <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3 sm:gap-4 max-w-5xl mx-auto">
-            {clients.map((client, idx) => (
-              <div
-                key={client._id || client.id || idx}
-                className="aspect-square sm:aspect-[4/3] bg-white border border-slate-200 hover:border-[#0066CC] rounded-[4px] p-3 sm:p-4 flex items-center justify-center shadow-sm hover:shadow-md transition-all group cursor-pointer"
-              >
-                <div className="relative w-full h-full">
-                  <Image
-                    src={client.logoUrl || client.image || "/placeholder.jpg"}
-                    alt={client.name || "Client"}
-                    fill
-                    className="object-contain p-1 group-hover:scale-105 transition-transform duration-200"
-                  />
+            {clients.map((client, idx) => {
+              const src = client.logoUrl || client.image || "";
+              const isLoaded = Boolean(src && loadedImages[src]);
+              return (
+                <div
+                  key={client._id || client.id || idx}
+                  className="aspect-square sm:aspect-[4/3] bg-white border border-slate-200 hover:border-[#0066CC] rounded-[4px] p-3 sm:p-4 flex items-center justify-center shadow-sm hover:shadow-md transition-all group cursor-pointer"
+                >
+                  <div className="relative w-full h-full">
+                    {!isLoaded && (
+                      <div className="absolute inset-0 rounded-[2px] bg-slate-200/80 animate-pulse" />
+                    )}
+                    {src && (
+                      <Image
+                        src={src}
+                        alt={client.name || "Client"}
+                        fill
+                        className={`object-contain p-1 group-hover:scale-105 transition-all duration-300 ${
+                          isLoaded ? "opacity-100" : "opacity-0"
+                        }`}
+                        onLoad={() => markLoaded(src)}
+                        onError={() => markLoaded(src)}
+                      />
+                    )}
+                  </div>
                 </div>
-              </div>
-            ))}
+              );
+            })}
           </div>
         )}
       </div>

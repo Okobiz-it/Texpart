@@ -196,7 +196,18 @@ export default function MobileDrawer() {
                 Our Capabilities
               </Link>
 
-              {/* 5. CONTACT */}
+              {/* 5. GALLERY */}
+              <Link
+                href="/gallery"
+                onClick={closeMobileDrawer}
+                className={`font-heading text-sm uppercase tracking-wider font-bold py-2 px-1 transition-colors border-t border-white/5 ${
+                  pathname.startsWith("/gallery") ? "text-blue-400" : "text-white hover:text-blue-400"
+                }`}
+              >
+                Gallery
+              </Link>
+
+              {/* 6. CONTACT */}
               <Link
                 href="/contact"
                 onClick={closeMobileDrawer}

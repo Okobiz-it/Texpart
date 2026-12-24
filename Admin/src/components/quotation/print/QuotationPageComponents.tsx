@@ -135,7 +135,7 @@ export const SoftwareTable: React.FC<{
               </th>
               <th
                 style={{ width: "14%", backgroundColor: "#2363ad", color: "#ffffff" }}
-                className="quotation-th py-2 px-2 text-center text-[12px] font-bold uppercase tracking-wider text-white"
+                className="quotation-th py-2 px-2 text-right text-[12px] font-bold uppercase tracking-wider text-white"
               >
                 <span>Amount</span>
               </th>
@@ -166,15 +166,18 @@ export const SoftwareTable: React.FC<{
                 >
                   {row.particulars}
                 </td>
-                {index === 0 && (
-                  <td
-                    rowSpan={rows.length}
-                    className="py-2 px-2 text-center font-bold text-zinc-900 text-[14px] align-middle bg-transparent w-[14%]"
-                    style={{ backgroundColor: "transparent" }}
-                  >
-                    {formattedGrandTotal}
-                  </td>
-                )}
+                <td
+                  className="py-2 px-2 text-right font-bold text-zinc-900 text-[12px] align-top bg-transparent w-[14%] whitespace-nowrap"
+                  style={{ backgroundColor: "transparent" }}
+                >
+                  {(() => {
+                    const val = row.amount;
+                    if (val === undefined || val === null || String(val).trim() === "") return "";
+                    if (typeof val === "string" && val.includes("/-")) return val;
+                    const num = parseFloat(String(val).replace(/[^0-9.-]/g, ""));
+                    return isNaN(num) ? String(val) : `${num.toLocaleString("en-IN")}/-`;
+                  })()}
+                </td>
               </tr>
             ))}
           </tbody>
@@ -189,7 +192,7 @@ export const SoftwareTable: React.FC<{
                   Grand Total =
                 </td>
                 <td
-                  className="py-2 px-2.5 text-center text-[13px] font-bold text-zinc-900 bg-transparent"
+                  className="py-2 px-2 text-right text-[13px] font-bold text-zinc-900 bg-transparent whitespace-nowrap"
                   style={{ backgroundColor: "transparent" }}
                 >
                   {formattedGrandTotal}
