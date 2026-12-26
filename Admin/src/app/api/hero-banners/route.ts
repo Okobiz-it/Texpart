@@ -4,46 +4,10 @@ import HeroBanner from "@/models/HeroBanner";
 
 export const dynamic = "force-dynamic";
 
-const SEED_BANNERS = [
-  {
-    title: "Texpart Garment Accessories",
-    subtitle: "Complete Trims, Buttons & Zippers Solutions",
-    imageUrl: "/banners/banner-1.jpg",
-    altText: "Texpart Garment Accessories Manufacturing",
-    linkUrl: "",
-    order: 1,
-    isActive: true,
-  },
-  {
-    title: "Apparel Trims & Sourcing",
-    subtitle: "Precision Engineering & Global Export Quality",
-    imageUrl: "/banners/banner-2.jpg",
-    altText: "Texpart Apparel Trims & Sourcing",
-    linkUrl: "",
-    order: 2,
-    isActive: true,
-  },
-  {
-    title: "Packaging & Commercial Printing",
-    subtitle: "Luxury Rigid Boxes, Hangtags & Corporate Publications",
-    imageUrl: "/banners/banner-3.jpg",
-    altText: "Texpart Packaging & Commercial Printing",
-    linkUrl: "",
-    order: 3,
-    isActive: true,
-  },
-];
-
 export async function GET(req: NextRequest) {
   try {
     await connectToDatabase();
-    let banners = await HeroBanner.find().sort({ order: 1, createdAt: -1 }).lean();
-
-    // Auto-seed if empty
-    if (!banners || banners.length === 0) {
-      await HeroBanner.insertMany(SEED_BANNERS);
-      banners = await HeroBanner.find().sort({ order: 1, createdAt: -1 }).lean();
-    }
+    const banners = await HeroBanner.find().sort({ order: 1, createdAt: -1 }).lean();
 
     const formatted = banners.map((doc: any) => ({
       id: doc._id.toString(),
