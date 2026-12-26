@@ -13,6 +13,8 @@ import {
   Loader2,
   Shirt,
   Printer,
+  Package,
+  Gift,
 } from "lucide-react";
 
 function sanitizeRedirect(raw: string | null): string {
@@ -119,7 +121,7 @@ function LoginForm() {
       {/* Main Dual-Column Container */}
       <div className="w-full max-w-5xl bg-white rounded-[8px] border border-slate-200/90 shadow-[0_20px_60px_-15px_rgba(10,37,64,0.08),0_1px_3px_rgba(0,0,0,0.04)] relative z-10 overflow-hidden grid grid-cols-1 lg:grid-cols-12 min-h-[580px]">
         {/* LEFT COLUMN: Visual Brand & Vector Showcase (hidden on mobile, visible on lg) */}
-        <div className="hidden lg:flex lg:col-span-6 bg-gradient-to-br from-slate-50 via-blue-50/30 to-slate-100/60 p-8 xl:p-12 flex-col justify-center space-y-8 border-r border-slate-200/80 relative overflow-hidden">
+        <div className="hidden lg:flex lg:col-span-6 bg-gradient-to-br from-slate-50 via-blue-50/30 to-slate-100/60 p-8 xl:p-11 flex-col justify-center space-y-6 border-r border-slate-200/80 relative overflow-hidden">
           {/* Subtle Isometric Graphic Overlay */}
           <div className="absolute inset-0 pointer-events-none opacity-40">
             <svg className="w-full h-full" viewBox="0 0 400 400" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -132,52 +134,92 @@ function LoginForm() {
           {/* Heading */}
           <div className="relative z-10 space-y-2">
             <h2 className="text-2xl xl:text-3xl font-heading font-black text-[#0A2540] tracking-tight leading-tight">
-              Texpart Design &amp; Packaging Solutions
+              Texpart Design &amp; Accessories
             </h2>
             <p className="text-xs xl:text-sm text-slate-500 font-medium leading-relaxed">
-              Centralized administration portal for industrial garment accessories, precision offset packaging, and live client quotations.
+              Centralized administration portal for industrial garment accessories, commercial printing, packaging solutions, promotional products, and live client quotations.
             </p>
           </div>
 
           {/* Center: Vector Feature Cards */}
-          <div className="relative z-10 space-y-3">
+          <div className="relative z-10 space-y-2">
             {/* Card 1: Garments Accessories */}
-            <div className="p-3.5 bg-white/90 backdrop-blur-xs border border-slate-200/80 rounded-[6px] shadow-xs flex items-center justify-between hover:border-[#0066CC]/40 transition-colors">
-              <div className="flex items-center gap-3">
-                <div className="w-9 h-9 rounded-[4px] bg-blue-50 text-[#0066CC] border border-blue-100 flex items-center justify-center shrink-0">
-                  <Shirt className="w-4.5 h-4.5" />
+            <div className="px-3 py-2.5 bg-white/90 backdrop-blur-xs border border-slate-200/80 rounded-[6px] shadow-xs flex items-center justify-between hover:border-[#0066CC]/40 transition-colors">
+              <div className="flex items-center gap-2.5">
+                <div className="w-8 h-8 rounded-[4px] bg-blue-50 text-[#0066CC] border border-blue-100 flex items-center justify-center shrink-0">
+                  <Shirt className="w-4 h-4" />
                 </div>
                 <div>
-                  <h4 className="text-xs font-heading font-bold text-[#0A2540]">
+                  <h4 className="text-xs font-heading font-bold text-[#0A2540] leading-tight">
                     Garments Accessories
                   </h4>
-                  <p className="text-[11px] text-slate-400">
+                  <p className="text-[10.5px] text-slate-400">
                     Apparel accessories, woven labels &amp; trims
                   </p>
                 </div>
               </div>
-              <span className="px-2 py-0.5 bg-blue-50 text-[#0066CC] text-[10px] font-mono font-bold rounded-[3px]">
+              <span className="px-2 py-0.5 bg-blue-50 text-[#0066CC] text-[9.5px] font-mono font-bold rounded-[3px] shrink-0">
                 Active
               </span>
             </div>
 
             {/* Card 2: Commercial Printing */}
-            <div className="p-3.5 bg-white/90 backdrop-blur-xs border border-slate-200/80 rounded-[6px] shadow-xs flex items-center justify-between hover:border-[#0066CC]/40 transition-colors">
-              <div className="flex items-center gap-3">
-                <div className="w-9 h-9 rounded-[4px] bg-indigo-50 text-indigo-600 border border-indigo-100 flex items-center justify-center shrink-0">
-                  <Printer className="w-4.5 h-4.5" />
+            <div className="px-3 py-2.5 bg-white/90 backdrop-blur-xs border border-slate-200/80 rounded-[6px] shadow-xs flex items-center justify-between hover:border-[#0066CC]/40 transition-colors">
+              <div className="flex items-center gap-2.5">
+                <div className="w-8 h-8 rounded-[4px] bg-indigo-50 text-indigo-600 border border-indigo-100 flex items-center justify-center shrink-0">
+                  <Printer className="w-4 h-4" />
                 </div>
                 <div>
-                  <h4 className="text-xs font-heading font-bold text-[#0A2540]">
+                  <h4 className="text-xs font-heading font-bold text-[#0A2540] leading-tight">
                     Commercial Printing
                   </h4>
-                  <p className="text-[11px] text-slate-400">
-                    Luxury packaging, cartons, catalogs &amp; print
+                  <p className="text-[10.5px] text-slate-400">
+                    Catalogs, brochures, stationery &amp; offset print
                   </p>
                 </div>
               </div>
-              <span className="px-2 py-0.5 bg-indigo-50 text-indigo-600 text-[10px] font-mono font-bold rounded-[3px]">
+              <span className="px-2 py-0.5 bg-indigo-50 text-indigo-600 text-[9.5px] font-mono font-bold rounded-[3px] shrink-0">
                 Offset Ready
+              </span>
+            </div>
+
+            {/* Card 3: Packaging */}
+            <div className="px-3 py-2.5 bg-white/90 backdrop-blur-xs border border-slate-200/80 rounded-[6px] shadow-xs flex items-center justify-between hover:border-[#0066CC]/40 transition-colors">
+              <div className="flex items-center gap-2.5">
+                <div className="w-8 h-8 rounded-[4px] bg-emerald-50 text-emerald-600 border border-emerald-100 flex items-center justify-center shrink-0">
+                  <Package className="w-4 h-4" />
+                </div>
+                <div>
+                  <h4 className="text-xs font-heading font-bold text-[#0A2540] leading-tight">
+                    Packaging
+                  </h4>
+                  <p className="text-[10.5px] text-slate-400">
+                    Luxury rigid boxes, paper bags &amp; cartons
+                  </p>
+                </div>
+              </div>
+              <span className="px-2 py-0.5 bg-emerald-50 text-emerald-600 text-[9.5px] font-mono font-bold rounded-[3px] shrink-0">
+                Custom Ready
+              </span>
+            </div>
+
+            {/* Card 4: Promotional Products */}
+            <div className="px-3 py-2.5 bg-white/90 backdrop-blur-xs border border-slate-200/80 rounded-[6px] shadow-xs flex items-center justify-between hover:border-[#0066CC]/40 transition-colors">
+              <div className="flex items-center gap-2.5">
+                <div className="w-8 h-8 rounded-[4px] bg-amber-50 text-amber-600 border border-amber-100 flex items-center justify-center shrink-0">
+                  <Gift className="w-4 h-4" />
+                </div>
+                <div>
+                  <h4 className="text-xs font-heading font-bold text-[#0A2540] leading-tight">
+                    Promotional Products
+                  </h4>
+                  <p className="text-[10.5px] text-slate-400">
+                    Corporate gifts, mugs, apparel &amp; merchandise
+                  </p>
+                </div>
+              </div>
+              <span className="px-2 py-0.5 bg-amber-50 text-amber-600 text-[9.5px] font-mono font-bold rounded-[3px] shrink-0">
+                Branding Ready
               </span>
             </div>
           </div>
