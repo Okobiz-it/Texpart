@@ -192,11 +192,14 @@ jobs:
           cd "$APP_ROOT"
 
           # Auto-activate CloudLinux cPanel Node.js Selector venv if present
+          # Temporarily disable nounset (-u) because CloudLinux activate references unset CL_VIRTUAL_ENV
           VENV_ACTIVATE="$(ls -d "$HOME/nodevenv/${APP_DIR}/"*/bin/activate 2>/dev/null | sort -V | tail -n 1 || true)"
           if [[ -n "$VENV_ACTIVATE" && -f "$VENV_ACTIVATE" ]]; then
             echo "Activating Node venv: $VENV_ACTIVATE"
+            set +u
             # shellcheck disable=SC1090
             source "$VENV_ACTIVATE"
+            set -u
           else
             echo "No CloudLinux nodevenv found for $APP_DIR; using default node/npm ($(command -v node || echo missing))."
           fi
@@ -206,7 +209,11 @@ jobs:
 
           if [[ "$NEW_HASH" != "$OLD_HASH" || ! -e node_modules/next ]]; then
             echo "Dependencies changed (or missing); installing production dependencies..."
-            npm ci --omit=dev --no-audit --no-fund || npm install --omit=dev --no-audit --no-fund
+            if [[ -L node_modules ]]; then
+              npm install --omit=dev --no-audit --no-fund
+            else
+              npm ci --omit=dev --no-audit --no-fund || npm install --omit=dev --no-audit --no-fund
+            fi
             echo "$NEW_HASH" > .deployed-lock.sha256
           else
             echo "Dependencies unchanged; skipping npm install."
@@ -351,11 +358,14 @@ jobs:
           cd "$APP_ROOT"
 
           # Auto-activate CloudLinux cPanel Node.js Selector venv if present
+          # Temporarily disable nounset (-u) because CloudLinux activate references unset CL_VIRTUAL_ENV
           VENV_ACTIVATE="$(ls -d "$HOME/nodevenv/${APP_DIR}/"*/bin/activate 2>/dev/null | sort -V | tail -n 1 || true)"
           if [[ -n "$VENV_ACTIVATE" && -f "$VENV_ACTIVATE" ]]; then
             echo "Activating Node venv: $VENV_ACTIVATE"
+            set +u
             # shellcheck disable=SC1090
             source "$VENV_ACTIVATE"
+            set -u
           else
             echo "No CloudLinux nodevenv found for $APP_DIR; using default node/npm ($(command -v node || echo missing))."
           fi
@@ -365,7 +375,11 @@ jobs:
 
           if [[ "$NEW_HASH" != "$OLD_HASH" || ! -e node_modules/next ]]; then
             echo "Dependencies changed (or missing); installing production dependencies..."
-            npm ci --omit=dev --no-audit --no-fund || npm install --omit=dev --no-audit --no-fund
+            if [[ -L node_modules ]]; then
+              npm install --omit=dev --no-audit --no-fund
+            else
+              npm ci --omit=dev --no-audit --no-fund || npm install --omit=dev --no-audit --no-fund
+            fi
             echo "$NEW_HASH" > .deployed-lock.sha256
           else
             echo "Dependencies unchanged; skipping npm install."
