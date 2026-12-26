@@ -3,8 +3,9 @@
 import React, { useState, useEffect, useCallback } from "react";
 import Image from "next/image";
 import { ChevronLeft, ChevronRight } from "lucide-react";
+import { optimizeCloudinaryUrl } from "@/lib/cloudinaryUrl";
 
-interface HeroBannerItem {
+export interface HeroBannerItem {
   id: string | number;
   src?: string;
   imageUrl?: string;
@@ -12,14 +13,23 @@ interface HeroBannerItem {
   title?: string;
 }
 
-export default function HeroSlider() {
+interface HeroSliderProps {
+  initialBanners?: HeroBannerItem[];
+}
+
+export default function HeroSlider({ initialBanners }: HeroSliderProps) {
+  const hasInitial = Array.isArray(initialBanners) && initialBanners.length > 0;
   const [currentSlide, setCurrentSlide] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
-  const [heroBanners, setHeroBanners] = useState<HeroBannerItem[]>([]);
-  const [isFetching, setIsFetching] = useState(true);
+  const [heroBanners, setHeroBanners] = useState<HeroBannerItem[]>(
+    hasInitial ? initialBanners : []
+  );
+  const [isFetching, setIsFetching] = useState(!hasInitial);
   const [loadedSlides, setLoadedSlides] = useState<Record<string, boolean>>({});
 
+  // Only fetch client-side if SSR didn't supply initial banners
   useEffect(() => {
+    if (hasInitial) return;
     let isMounted = true;
     async function loadBanners() {
       try {
@@ -39,7 +49,7 @@ export default function HeroSlider() {
     return () => {
       isMounted = false;
     };
-  }, []);
+  }, [hasInitial]);
 
   const markSlideLoaded = useCallback((key: string) => {
     setLoadedSlides((prev) => (prev[key] ? prev : { ...prev, [key]: true }));
@@ -52,12 +62,12 @@ export default function HeroSlider() {
   const isActiveSlideLoaded = Boolean(activeKey && loadedSlides[activeKey]);
 
   useEffect(() => {
-    if (isPaused || isFetching || heroBanners.length <= 1 || !isActiveSlideLoaded) return;
+    if (isPaused || isFetching || heroBanners.length <= 1) return;
     const interval = setInterval(() => {
       setCurrentSlide((prev) => (prev + 1) % heroBanners.length);
     }, 5000);
     return () => clearInterval(interval);
-  }, [isPaused, isFetching, heroBanners.length, isActiveSlideLoaded]);
+  }, [isPaused, isFetching, heroBanners.length]);
 
   const prevSlide = () => {
     if (heroBanners.length === 0) return;
@@ -69,7 +79,8 @@ export default function HeroSlider() {
     setCurrentSlide((prev) => (prev + 1) % heroBanners.length);
   };
 
-  const showSkeleton = isFetching || (heroBanners.length > 0 && !isActiveSlideLoaded);
+  // Never hide SSR-rendered first slide behind a skeleton opacity=0 wall (hurts LCP)
+  const showSkeleton = isFetching || (heroBanners.length > 0 && !hasInitial && !isActiveSlideLoaded);
 
   return (
     <section
@@ -78,7 +89,6 @@ export default function HeroSlider() {
       onMouseLeave={() => setIsPaused(false)}
     >
       <div className="relative w-full aspect-[3584/1184] overflow-hidden bg-slate-100 shadow-sm">
-        {/* Clean skeleton background shown while fetching banners and until the active image finishes loading */}
         {showSkeleton && (
           <div
             className="absolute inset-0 z-10 bg-gradient-to-r from-slate-200/80 via-slate-100 to-slate-200/80 animate-pulse"
@@ -87,16 +97,18 @@ export default function HeroSlider() {
           />
         )}
 
-        {/* Sliding Track (only renders fetched banners, never old default banners) */}
         {heroBanners.length > 0 && (
           <div
             className="flex h-full w-full transition-transform duration-700 ease-in-out"
             style={{ transform: `translateX(-${currentSlide * 100}%)` }}
           >
             {heroBanners.map((banner, idx) => {
-              const imgSrc = banner.src || banner.imageUrl || "";
-              const slideKey = `${banner.id ?? idx}-${imgSrc}`;
+              const rawSrc = banner.src || banner.imageUrl || "";
+              const isCloudinary = rawSrc.includes("res.cloudinary.com");
+              const imgSrc = optimizeCloudinaryUrl(rawSrc, 1920);
+              const slideKey = `${banner.id ?? idx}-${rawSrc}`;
               const isLoaded = Boolean(loadedSlides[slideKey]);
+              const isFirstSsr = hasInitial && idx === 0;
               if (!imgSrc) return null;
 
               return (
@@ -105,10 +117,13 @@ export default function HeroSlider() {
                     src={imgSrc}
                     alt={banner.alt || banner.title || "Texpart Banner"}
                     fill
+                    unoptimized={isCloudinary}
                     className={`object-contain sm:object-cover transition-opacity duration-500 ${
-                      isLoaded ? "opacity-100" : "opacity-0"
+                      isFirstSsr || isLoaded ? "opacity-100" : "opacity-0"
                     }`}
                     priority={idx === 0}
+                    loading={idx === 0 ? "eager" : "lazy"}
+                    fetchPriority={idx === 0 ? "high" : "low"}
                     sizes="100vw"
                     onLoad={() => markSlideLoaded(slideKey)}
                     onError={() => markSlideLoaded(slideKey)}
@@ -119,8 +134,8 @@ export default function HeroSlider() {
           </div>
         )}
 
-        {/* Navigation Controls (only shown once multiple banners are ready) */}
-        {!isFetching && heroBanners.length > 1 && isActiveSlideLoaded && (
+        {/* Navigation Controls */}
+        {!isFetching && heroBanners.length > 1 && (
           <>
             <button
               type="button"
@@ -140,19 +155,23 @@ export default function HeroSlider() {
               <ChevronRight className="w-3.5 sm:w-5 h-3.5 sm:h-5" />
             </button>
 
-            <div className="absolute bottom-1.5 sm:bottom-3 left-1/2 -translate-x-1/2 z-20 flex items-center gap-1 sm:gap-2 bg-black/30 backdrop-blur-sm px-2 sm:px-3 py-0.5 sm:py-1 rounded-[4px]">
+            <div className="absolute bottom-1 sm:bottom-2 left-1/2 -translate-x-1/2 z-20 flex items-center bg-black/30 backdrop-blur-sm px-1.5 sm:px-2 rounded-[4px]">
               {heroBanners.map((_, idx) => (
                 <button
                   key={idx}
                   type="button"
                   onClick={() => setCurrentSlide(idx)}
-                  className={`h-1.5 sm:h-2 rounded-[4px] transition-all duration-300 cursor-pointer ${
-                    currentSlide === idx
-                      ? "w-4 sm:w-6 bg-[#0066CC]"
-                      : "w-1.5 sm:w-2 bg-white/70 hover:bg-white"
-                  }`}
+                  className="p-2 flex items-center justify-center cursor-pointer"
                   aria-label={`Go to slide ${idx + 1}`}
-                />
+                >
+                  <span
+                    className={`block h-1.5 sm:h-2 rounded-[4px] transition-all duration-300 ${
+                      currentSlide === idx
+                        ? "w-4 sm:w-6 bg-[#0066CC]"
+                        : "w-1.5 sm:w-2 bg-white/70 hover:bg-white"
+                    }`}
+                  />
+                </button>
               ))}
             </div>
           </>

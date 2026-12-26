@@ -38,8 +38,8 @@ export default function WhyTexpartSection() {
                 alt="Texpart Factory Floor & Manufacturing"
                 fill
                 className="object-cover"
-                sizes="(max-width: 1024px) 100vw, 40vw"
-                priority
+                sizes="(max-width: 768px) 100vw, (max-width: 1024px) 90vw, 480px"
+                loading="lazy"
               />
             </div>
 

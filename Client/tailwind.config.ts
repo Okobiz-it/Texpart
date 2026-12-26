@@ -81,8 +81,8 @@ const config: Config = {
         },
       },
       fontFamily: {
-        heading: ["'Plus Jakarta Sans'", "Manrope", "-apple-system", "sans-serif"],
-        body: ["'Inter'", "'DM Sans'", "-apple-system", "sans-serif"],
+        heading: ["var(--font-heading)", "'Plus Jakarta Sans'", "-apple-system", "sans-serif"],
+        body: ["var(--font-body)", "'Inter'", "-apple-system", "sans-serif"],
         serif: ["'Playfair Display'", "Georgia", "serif"],
       },
       animation: {

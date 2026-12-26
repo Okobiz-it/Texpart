@@ -8,7 +8,6 @@ const securityHeaders = [
 
 const nextConfig = {
   reactStrictMode: true,
-  optimizeFonts: false,
   poweredByHeader: false,
   images: {
     formats: ["image/avif", "image/webp"],
