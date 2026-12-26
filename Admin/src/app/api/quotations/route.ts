@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { connectToDatabase } from "@/lib/mongodb";
 import Quotation from "@/models/Quotation";
 import { numberToWords } from "@/lib/number-to-words";
+import { escapeRegex } from "@/lib/security";
 
 export const dynamic = "force-dynamic";
 
@@ -34,20 +35,23 @@ export async function GET(req: NextRequest) {
     }
 
     if (search) {
+      const safeSearch = escapeRegex(search);
       query.$or = [
-        { ref_no: { $regex: search, $options: "i" } },
-        { client_name: { $regex: search, $options: "i" } },
-        { organization_name: { $regex: search, $options: "i" } },
-        { subject: { $regex: search, $options: "i" } },
-        { email: { $regex: search, $options: "i" } },
-        { phone: { $regex: search, $options: "i" } },
-        { fullName: { $regex: search, $options: "i" } },
-        { companyName: { $regex: search, $options: "i" } },
+        { ref_no: { $regex: safeSearch, $options: "i" } },
+        { client_name: { $regex: safeSearch, $options: "i" } },
+        { organization_name: { $regex: safeSearch, $options: "i" } },
+        { subject: { $regex: safeSearch, $options: "i" } },
+        { email: { $regex: safeSearch, $options: "i" } },
+        { phone: { $regex: safeSearch, $options: "i" } },
+        { fullName: { $regex: safeSearch, $options: "i" } },
+        { companyName: { $regex: safeSearch, $options: "i" } },
       ];
     }
 
-    const items = await Quotation.find(query).sort({ createdAt: -1 }).lean();
-    const totalCount = await Quotation.countDocuments({ doc_type: { $ne: "INQUIRY" } });
+    const [items, totalCount] = await Promise.all([
+      Quotation.find(query).sort({ createdAt: -1 }).lean(),
+      Quotation.countDocuments({ doc_type: { $ne: "INQUIRY" } }),
+    ]);
     const nextRefNo = generateNextRefNo(totalCount);
 
     const formatted = items.map((doc: any) => ({

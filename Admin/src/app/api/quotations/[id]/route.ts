@@ -156,7 +156,33 @@ export async function PATCH(
     const { id } = params;
     const body = await req.json();
 
-    const updated = await Quotation.findByIdAndUpdate(id, body, {
+    const allowedPatchFields = [
+      "status",
+      "adminNotes",
+      "email_sent_at",
+      "client_name",
+      "organization_name",
+      "address",
+      "phone",
+      "email",
+      "subject",
+      "grand_total",
+      "software_amount",
+      "in_words",
+      "terms_conditions",
+      "project_breakdown",
+      "client_requirements",
+      "deliverables",
+      "additional_notes",
+    ];
+    const safeUpdate: Record<string, any> = {};
+    for (const key of allowedPatchFields) {
+      if (body && Object.prototype.hasOwnProperty.call(body, key)) {
+        safeUpdate[key] = body[key];
+      }
+    }
+
+    const updated = await Quotation.findByIdAndUpdate(id, safeUpdate, {
       new: true,
       runValidators: true,
     }).lean();

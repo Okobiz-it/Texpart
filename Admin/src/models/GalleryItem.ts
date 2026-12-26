@@ -35,6 +35,9 @@ const GalleryItemSchema = new Schema<IGalleryItem>(
   }
 );
 
+GalleryItemSchema.index({ category: 1, order: 1, createdAt: -1 });
+GalleryItemSchema.index({ order: 1, createdAt: -1 });
+
 const GalleryItem: Model<IGalleryItem> =
   mongoose.models.GalleryItem ||
   mongoose.model<IGalleryItem>("GalleryItem", GalleryItemSchema);

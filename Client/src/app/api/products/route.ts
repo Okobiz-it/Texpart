@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { connectToDatabase } from "@/lib/mongodb";
 import Product from "@/models/Product";
+import { escapeRegex } from "@/lib/security";
 
 export const dynamic = "force-dynamic";
 
@@ -45,7 +46,7 @@ export async function GET(req: NextRequest) {
     }
 
     if (category && category !== "All") {
-      query.category = { $regex: new RegExp(`^${category}$`, "i") };
+      query.category = { $regex: new RegExp(`^${escapeRegex(category.trim())}$`, "i") };
     }
 
     if (featured === "true") {
@@ -53,7 +54,7 @@ export async function GET(req: NextRequest) {
     }
 
     if (search && search.trim()) {
-      const q = search.trim();
+      const q = escapeRegex(search.trim());
       const searchConditions = [
         { name: { $regex: q, $options: "i" } },
         { description: { $regex: q, $options: "i" } },

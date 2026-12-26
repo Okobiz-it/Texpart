@@ -98,6 +98,9 @@ const QuotationSchema = new Schema<IQuotation>(
   }
 );
 
+QuotationSchema.index({ doc_type: 1, status: 1, createdAt: -1 });
+QuotationSchema.index({ createdAt: -1 });
+
 const Quotation: Model<IQuotation> =
   mongoose.models.Quotation || mongoose.model<IQuotation>("Quotation", QuotationSchema);
 

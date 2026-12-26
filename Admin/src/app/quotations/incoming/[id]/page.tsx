@@ -25,6 +25,7 @@ import {
 } from "lucide-react";
 import AdminNavbar from "@/components/AdminNavbar";
 import RichTextContent from "@/components/RichTextContent";
+import { getSafeUrl } from "@/lib/security";
 import { format } from "@/lib/date";
 
 export default function IncomingQuotationDetailsPage() {
@@ -383,7 +384,7 @@ export default function IncomingQuotationDetailsPage() {
               </div>
 
               {/* Uploaded Artwork / Specification File */}
-              {inquiry.artworkUrl && (
+              {getSafeUrl(inquiry.artworkUrl) && (
                 <div className="p-4 rounded-[4px] bg-blue-50/60 border border-blue-200 space-y-2">
                   <div className="flex items-center justify-between">
                     <span className="text-[11px] font-heading font-bold uppercase tracking-wider text-[#0066CC] block">
@@ -395,7 +396,7 @@ export default function IncomingQuotationDetailsPage() {
                   </div>
                   <div className="flex items-center gap-3">
                     <a
-                      href={inquiry.artworkUrl}
+                      href={getSafeUrl(inquiry.artworkUrl)!}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="inline-flex items-center gap-2 px-3 py-1.5 bg-[#0066CC] hover:bg-blue-700 text-white rounded-[4px] text-xs font-heading font-bold transition-colors shadow-xs"

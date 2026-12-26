@@ -8,7 +8,7 @@ export const revalidate = 0;
 export async function GET() {
   try {
     await connectToDatabase();
-    const settingsDocs = await SiteSetting.find({}).lean();
+    const settingsDocs = await SiteSetting.find({}, { key: 1, value: 1, _id: 0 }).lean();
 
     const settings: Record<string, any> = {
       show_certifications_section: true,

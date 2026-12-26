@@ -1,5 +1,26 @@
 import { NextRequest, NextResponse } from "next/server";
 import { uploadToCloudinary } from "@/lib/cloudinary";
+import {
+  ALLOWED_UPLOAD_MIMES,
+  MAX_UPLOAD_BYTES,
+  sanitizeUploadFolder,
+} from "@/lib/security";
+
+function validateDataUri(dataUri: string): { valid: boolean; error?: string } {
+  const match = dataUri.match(/^data:([a-zA-Z0-9/+.-]+);base64,([A-Za-z0-9+/=\s]+)$/);
+  if (!match) {
+    return { valid: false, error: "Invalid file encoding format." };
+  }
+  const mime = match[1].toLowerCase();
+  if (!ALLOWED_UPLOAD_MIMES.has(mime)) {
+    return { valid: false, error: `File type "${mime}" is not allowed.` };
+  }
+  const approxBytes = Math.floor((match[2].length * 3) / 4);
+  if (approxBytes > MAX_UPLOAD_BYTES) {
+    return { valid: false, error: "File exceeds maximum allowed size of 10 MB." };
+  }
+  return { valid: true };
+}
 
 export async function POST(req: NextRequest) {
   try {
@@ -8,35 +29,47 @@ export async function POST(req: NextRequest) {
     if (contentType.includes("multipart/form-data")) {
       const formData = await req.formData();
       const file = formData.get("file") as File | null;
-      const folder = (formData.get("folder") as string) || "texpart/artworks";
+      const folder = sanitizeUploadFolder(formData.get("folder") as string | null, "texpart/artworks");
 
       if (!file) {
+        return NextResponse.json({ error: "No file provided" }, { status: 400 });
+      }
+      if (!ALLOWED_UPLOAD_MIMES.has(file.type.toLowerCase())) {
         return NextResponse.json(
-          { error: "No file provided" },
+          { error: `File type "${file.type || "unknown"}" is not allowed.` },
+          { status: 400 }
+        );
+      }
+      if (file.size > MAX_UPLOAD_BYTES) {
+        return NextResponse.json(
+          { error: "File exceeds maximum allowed size of 10 MB." },
           { status: 400 }
         );
       }
 
       const bytes = await file.arrayBuffer();
       const buffer = Buffer.from(bytes);
-      const base64 = `data:${file.type || "application/octet-stream"};base64,${buffer.toString("base64")}`;
+      const base64 = `data:${file.type};base64,${buffer.toString("base64")}`;
 
       const result = await uploadToCloudinary(base64, folder);
       return NextResponse.json({
         success: true,
         url: result.secure_url,
         public_id: result.public_id,
-        name: file.name,
+        name: file.name.slice(0, 180),
       });
     } else {
       const body = await req.json();
-      const { file, folder = "texpart/artworks" } = body;
+      const { file } = body;
+      const folder = sanitizeUploadFolder(body.folder, "texpart/artworks");
 
-      if (!file) {
-        return NextResponse.json(
-          { error: "No file data provided" },
-          { status: 400 }
-        );
+      if (!file || typeof file !== "string") {
+        return NextResponse.json({ error: "No file data provided" }, { status: 400 });
+      }
+
+      const check = validateDataUri(file);
+      if (!check.valid) {
+        return NextResponse.json({ error: check.error }, { status: 400 });
       }
 
       const result = await uploadToCloudinary(file, folder);
@@ -48,9 +81,6 @@ export async function POST(req: NextRequest) {
     }
   } catch (error: any) {
     console.error("Upload error:", error);
-    return NextResponse.json(
-      { error: error.message || "Failed to upload file" },
-      { status: 500 }
-    );
+    return NextResponse.json({ error: "Failed to upload file" }, { status: 500 });
   }
 }

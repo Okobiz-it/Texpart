@@ -42,6 +42,10 @@ const ProductSchema = new Schema<IProduct>(
   }
 );
 
+ProductSchema.index({ isFeatured: 1, updatedAt: -1 });
+ProductSchema.index({ division: 1, createdAt: -1 });
+ProductSchema.index({ createdAt: -1 });
+
 const Product: Model<IProduct> =
   mongoose.models.Product || mongoose.model<IProduct>("Product", ProductSchema);
 

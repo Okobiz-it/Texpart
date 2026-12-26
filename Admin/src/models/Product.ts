@@ -42,6 +42,10 @@ const ProductSchema = new Schema<IProduct>(
   }
 );
 
+ProductSchema.index({ isFeatured: 1, updatedAt: -1 });
+ProductSchema.index({ division: 1, createdAt: -1 });
+ProductSchema.index({ createdAt: -1 });
+
 // Prevent re-compilation of model in Next.js development
 const Product: Model<IProduct> =
   mongoose.models.Product || mongoose.model<IProduct>("Product", ProductSchema);

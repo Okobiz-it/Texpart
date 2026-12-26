@@ -23,6 +23,8 @@ const PartnerSchema = new Schema<IPartner>(
   }
 );
 
+PartnerSchema.index({ category: 1, createdAt: 1 });
+
 const Partner: Model<IPartner> =
   mongoose.models.Partner || mongoose.model<IPartner>("Partner", PartnerSchema);
 

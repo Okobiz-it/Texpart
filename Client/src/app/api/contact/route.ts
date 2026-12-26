@@ -4,15 +4,35 @@ import ContactMessage from "@/models/ContactMessage";
 
 export const dynamic = "force-dynamic";
 
+const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
 export async function POST(req: NextRequest) {
   try {
     await connectToDatabase();
     const body = await req.json();
 
-    const { name, phone, email, comment } = body;
+    const name = typeof body?.name === "string" ? body.name.trim() : "";
+    const phone = typeof body?.phone === "string" ? body.phone.trim() : "";
+    const email = typeof body?.email === "string" ? body.email.trim() : "";
+    const comment = typeof body?.comment === "string" ? body.comment.trim() : "";
+
     if (!name || !phone || !email || !comment) {
       return NextResponse.json(
         { success: false, error: "All fields are required" },
+        { status: 400 }
+      );
+    }
+
+    if (!EMAIL_REGEX.test(email) || email.length > 200) {
+      return NextResponse.json(
+        { success: false, error: "Please provide a valid email address" },
+        { status: 400 }
+      );
+    }
+
+    if (name.length > 150 || phone.length > 40 || comment.length > 5000) {
+      return NextResponse.json(
+        { success: false, error: "One or more fields exceed the maximum allowed length" },
         { status: 400 }
       );
     }
@@ -42,7 +62,7 @@ export async function POST(req: NextRequest) {
   } catch (error: any) {
     console.error("POST /api/contact error:", error);
     return NextResponse.json(
-      { success: false, error: error.message || "Failed to submit message" },
+      { success: false, error: "Failed to submit message" },
       { status: 500 }
     );
   }

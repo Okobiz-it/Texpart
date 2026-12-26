@@ -1,4 +1,5 @@
 import React from "react";
+import { sanitizeHtml } from "@/lib/security";
 
 interface RichTextContentProps {
   content?: string | null;
@@ -36,7 +37,7 @@ export default function RichTextContent({
           [&_u]:underline
           [&_a]:text-[#0066CC] [&_a]:underline [&_a]:hover:text-[#0052CC]
           ${className}`}
-        dangerouslySetInnerHTML={{ __html: content }}
+        dangerouslySetInnerHTML={{ __html: sanitizeHtml(content) }}
       />
     );
   }

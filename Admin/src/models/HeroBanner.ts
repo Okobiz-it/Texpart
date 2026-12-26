@@ -27,6 +27,8 @@ const HeroBannerSchema = new Schema<IHeroBanner>(
   }
 );
 
+HeroBannerSchema.index({ isActive: 1, order: 1, createdAt: -1 });
+
 const HeroBanner: Model<IHeroBanner> =
   mongoose.models.HeroBanner ||
   mongoose.model<IHeroBanner>("HeroBanner", HeroBannerSchema);

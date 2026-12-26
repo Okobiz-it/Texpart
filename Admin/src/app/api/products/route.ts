@@ -42,8 +42,10 @@ export async function GET(req: NextRequest) {
       query.isFeatured = true;
     }
 
-    const docs = await Product.find(query).sort({ createdAt: -1 }).lean();
-    const totalFeaturedCount = await Product.countDocuments({ isFeatured: true });
+    const [docs, totalFeaturedCount] = await Promise.all([
+      Product.find(query).sort({ createdAt: -1 }).lean(),
+      Product.countDocuments({ isFeatured: true }),
+    ]);
 
     const products = docs.map((doc: any) => ({
       id: doc._id.toString(),

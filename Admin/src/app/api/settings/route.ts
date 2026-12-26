@@ -7,7 +7,7 @@ export const dynamic = "force-dynamic";
 export async function GET() {
   try {
     await connectToDatabase();
-    const settingsDocs = await SiteSetting.find({}).lean();
+    const settingsDocs = await SiteSetting.find({}, { key: 1, value: 1, _id: 0 }).lean();
 
     const settings: Record<string, any> = {
       show_certifications_section: true,
@@ -27,7 +27,7 @@ export async function GET() {
     return NextResponse.json(
       {
         success: false,
-        error: error.message || "Failed to fetch settings",
+        error: "Failed to fetch settings",
         settings: {
           show_certifications_section: true,
           show_clients_section: true,
@@ -43,25 +43,26 @@ export async function POST(req: Request) {
     await connectToDatabase();
     const body = await req.json();
 
-    // Supports both single key/value pair or an object of multiple settings
-    if (body.key !== undefined && body.value !== undefined) {
+    if (body?.key !== undefined && body?.value !== undefined) {
       await SiteSetting.findOneAndUpdate(
-        { key: body.key },
-        { key: body.key, value: body.value },
+        { key: String(body.key) },
+        { key: String(body.key), value: body.value },
         { upsert: true, new: true }
       );
-    } else if (typeof body === "object") {
+    } else if (body && typeof body === "object") {
       const updates = Object.entries(body);
-      for (const [key, value] of updates) {
-        await SiteSetting.findOneAndUpdate(
-          { key },
-          { key, value },
-          { upsert: true, new: true }
-        );
-      }
+      await Promise.all(
+        updates.map(([key, value]) =>
+          SiteSetting.findOneAndUpdate(
+            { key },
+            { key, value },
+            { upsert: true, new: true }
+          )
+        )
+      );
     }
 
-    const settingsDocs = await SiteSetting.find({}).lean();
+    const settingsDocs = await SiteSetting.find({}, { key: 1, value: 1, _id: 0 }).lean();
     const settings: Record<string, any> = {
       show_certifications_section: true,
       show_clients_section: true,
@@ -78,7 +79,7 @@ export async function POST(req: Request) {
   } catch (error: any) {
     console.error("Error updating site settings:", error);
     return NextResponse.json(
-      { success: false, error: error.message || "Failed to update settings" },
+      { success: false, error: "Failed to update settings" },
       { status: 500 }
     );
   }

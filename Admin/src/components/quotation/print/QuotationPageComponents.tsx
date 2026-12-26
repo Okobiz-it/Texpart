@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import { sanitizeHtml } from "@/lib/security";
 import { SoftwareRow } from "../quotation-defaults";
 import { QuotationPrintData, QuotationPageModel } from "./quotationPrintTypes";
 import { TexpartLetterheadPadBackground } from "../texpart-letterhead-page";
@@ -263,7 +264,7 @@ export const QuotationPageShell: React.FC<{
             <div
               className={`quotation-narrative-flow ${page.tableChunk ? "mt-2.5" : "mt-0"} text-xs text-zinc-800 leading-normal`}
               style={measureMode ? { flex: "none" } : { flex: "1 1 0%" }}
-              dangerouslySetInnerHTML={{ __html: page.narrativeHtml || "" }}
+              dangerouslySetInnerHTML={{ __html: sanitizeHtml(page.narrativeHtml || "") }}
             />
           )}
         </div>

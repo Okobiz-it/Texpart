@@ -1,27 +1,29 @@
 import { NextRequest, NextResponse } from "next/server";
 import { connectToDatabase } from "@/lib/mongodb";
 import Quotation from "@/models/Quotation";
+import { getSafeUrl } from "@/lib/security";
 
 export const dynamic = "force-dynamic";
+
+const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export async function POST(req: NextRequest) {
   try {
     await connectToDatabase();
     const body = await req.json();
 
-    const {
-      fullName,
-      companyName,
-      designation,
-      email,
-      phone,
-      productName,
-      moqQuantity,
-      noteContent,
-      requiredDeliveryDate,
-      artworkUrl,
-      artworkName,
-    } = body;
+    const fullName = typeof body?.fullName === "string" ? body.fullName.trim() : "";
+    const companyName = typeof body?.companyName === "string" ? body.companyName.trim() : "";
+    const designation = typeof body?.designation === "string" ? body.designation.trim().slice(0, 120) : "";
+    const email = typeof body?.email === "string" ? body.email.trim() : "";
+    const phone = typeof body?.phone === "string" ? body.phone.trim() : "";
+    const productName = typeof body?.productName === "string" ? body.productName.trim().slice(0, 200) : "";
+    const moqQuantity = typeof body?.moqQuantity === "string" ? body.moqQuantity.trim().slice(0, 100) : "";
+    const noteContent = typeof body?.noteContent === "string" ? body.noteContent.trim().slice(0, 8000) : "";
+    const requiredDeliveryDate =
+      typeof body?.requiredDeliveryDate === "string" ? body.requiredDeliveryDate.trim().slice(0, 60) : "";
+    const rawArtworkUrl = typeof body?.artworkUrl === "string" ? body.artworkUrl.trim() : "";
+    const artworkName = typeof body?.artworkName === "string" ? body.artworkName.trim().slice(0, 200) : "";
 
     if (!fullName || !companyName || !email || !phone) {
       return NextResponse.json(
@@ -30,18 +32,44 @@ export async function POST(req: NextRequest) {
       );
     }
 
+    if (!EMAIL_REGEX.test(email) || email.length > 200) {
+      return NextResponse.json(
+        { success: false, error: "Please provide a valid email address" },
+        { status: 400 }
+      );
+    }
+
+    if (fullName.length > 150 || companyName.length > 200 || phone.length > 40) {
+      return NextResponse.json(
+        { success: false, error: "One or more fields exceed the maximum allowed length" },
+        { status: 400 }
+      );
+    }
+
+    let safeArtworkUrl = "";
+    if (rawArtworkUrl) {
+      const validated = getSafeUrl(rawArtworkUrl);
+      if (!validated) {
+        return NextResponse.json(
+          { success: false, error: "Artwork link must be a valid http:// or https:// URL" },
+          { status: 400 }
+        );
+      }
+      safeArtworkUrl = validated.slice(0, 1000);
+    }
+
     const newQuotation = await Quotation.create({
       fullName,
       companyName,
-      designation: designation || "",
+      designation,
       email,
       phone,
       productName: productName || "General Production",
       moqQuantity: moqQuantity || "5,000 pcs",
-      noteContent: noteContent || "",
-      requiredDeliveryDate: requiredDeliveryDate || "",
-      artworkUrl: artworkUrl || "",
-      artworkName: artworkName || "",
+      noteContent,
+      requiredDeliveryDate,
+      artworkUrl: safeArtworkUrl,
+      artworkName,
       doc_type: "INQUIRY",
       status: "NEW",
     });
@@ -66,7 +94,7 @@ export async function POST(req: NextRequest) {
   } catch (error: any) {
     console.error("POST /api/quotations error:", error);
     return NextResponse.json(
-      { success: false, error: error.message || "Failed to submit quotation" },
+      { success: false, error: "Failed to submit quotation" },
       { status: 500 }
     );
   }
