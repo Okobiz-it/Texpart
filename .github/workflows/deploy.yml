@@ -175,22 +175,10 @@ jobs:
           APP_DIR="${CLIENT_DIR:-$DEFAULT_CLIENT_DIR}"
           SSH_CMD="ssh -i $HOME/.ssh/cpanel_deploy_key -p $PORT -o StrictHostKeyChecking=accept-new -o BatchMode=yes"
 
-          # Ensure remote directory structure exists
-          $SSH_CMD "${SSH_USER}@${SSH_HOST}" "mkdir -p \"\$HOME/${APP_DIR}/tmp\""
-
-          # Upload runtime files without touching node_modules symlink, .env*, .htaccess, or tmp
-          rsync -az --delete \
-            --exclude='node_modules' \
-            --exclude='tmp' \
-            --exclude='.env*' \
-            --exclude='.htaccess' \
-            --exclude='.well-known' \
-            --exclude='cgi-bin' \
-            --exclude='error_log' \
-            --exclude='stderr.log' \
-            --exclude='.deployed-lock.sha256' \
-            -e "$SSH_CMD" \
-            bundle-client/ "${SSH_USER}@${SSH_HOST}:${APP_DIR}/"
+          # Upload runtime files via tar over SSH (works even when rsync is not installed on cPanel)
+          # Only replaces .next and public; never touches node_modules symlink, .env*, .htaccess, or tmp
+          tar -czf - -C bundle-client . | $SSH_CMD "${SSH_USER}@${SSH_HOST}" \
+            "mkdir -p \"\$HOME/${APP_DIR}/tmp\" && rm -rf \"\$HOME/${APP_DIR}/.next\" \"\$HOME/${APP_DIR}/public\" && tar -xzf - -C \"\$HOME/${APP_DIR}\""
 
           # Write .env.local securely on remote server (mode 600)
           printf '%s\n' "$CLIENT_ENV" | $SSH_CMD "${SSH_USER}@${SSH_HOST}" \
@@ -346,22 +334,10 @@ jobs:
           APP_DIR="${ADMIN_DIR:-$DEFAULT_ADMIN_DIR}"
           SSH_CMD="ssh -i $HOME/.ssh/cpanel_deploy_key -p $PORT -o StrictHostKeyChecking=accept-new -o BatchMode=yes"
 
-          # Ensure remote directory structure exists
-          $SSH_CMD "${SSH_USER}@${SSH_HOST}" "mkdir -p \"\$HOME/${APP_DIR}/tmp\""
-
-          # Upload runtime files without touching node_modules symlink, .env*, .htaccess, or tmp
-          rsync -az --delete \
-            --exclude='node_modules' \
-            --exclude='tmp' \
-            --exclude='.env*' \
-            --exclude='.htaccess' \
-            --exclude='.well-known' \
-            --exclude='cgi-bin' \
-            --exclude='error_log' \
-            --exclude='stderr.log' \
-            --exclude='.deployed-lock.sha256' \
-            -e "$SSH_CMD" \
-            bundle-admin/ "${SSH_USER}@${SSH_HOST}:${APP_DIR}/"
+          # Upload runtime files via tar over SSH (works even when rsync is not installed on cPanel)
+          # Only replaces .next and public; never touches node_modules symlink, .env*, .htaccess, or tmp
+          tar -czf - -C bundle-admin . | $SSH_CMD "${SSH_USER}@${SSH_HOST}" \
+            "mkdir -p \"\$HOME/${APP_DIR}/tmp\" && rm -rf \"\$HOME/${APP_DIR}/.next\" \"\$HOME/${APP_DIR}/public\" && tar -xzf - -C \"\$HOME/${APP_DIR}\""
 
           # Write .env.local securely on remote server (mode 600)
           printf '%s\n' "$ADMIN_ENV" | $SSH_CMD "${SSH_USER}@${SSH_HOST}" \
