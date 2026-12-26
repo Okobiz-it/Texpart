@@ -6,6 +6,7 @@ import Link from "next/link";
 import { useQuote } from "@/context/QuoteContext";
 import { X, Check, ArrowRight, ExternalLink } from "lucide-react";
 import RichTextContent from "@/components/RichTextContent";
+import { isCloudinaryUrl, optimizeCloudinaryUrl } from "@/lib/cloudinaryUrl";
 
 export default function ProductDetailsModal() {
   const { isProductModalOpen, closeProductModal, selectedProduct, openQuote } = useQuote();
@@ -59,14 +60,18 @@ export default function ProductDetailsModal() {
         <div className="md:col-span-5 bg-offwhite-alt/60 p-6 sm:p-8 flex flex-col justify-between border-b md:border-b-0 md:border-r border-charcoal/10">
           <div>
             {/* Main Image */}
-            <div className="relative aspect-square w-full rounded-sm overflow-hidden bg-white shadow-sm border border-charcoal/5">
-              <Image
-                src={images[activeImageIndex]}
-                alt={selectedProduct.name}
-                fill
-                className="object-cover transition-all duration-300"
-                priority
-              />
+            <div className="relative aspect-square w-full rounded-sm overflow-hidden bg-slate-100 shadow-sm border border-charcoal/5">
+              {images[activeImageIndex] && (
+                <Image
+                  src={optimizeCloudinaryUrl(images[activeImageIndex], 1000)}
+                  alt={selectedProduct.name}
+                  fill
+                  unoptimized={isCloudinaryUrl(images[activeImageIndex])}
+                  className="object-cover transition-all duration-300"
+                  sizes="(max-width: 768px) 100vw, 450px"
+                  priority
+                />
+              )}
               <span className="absolute top-3 left-3 bg-charcoal/90 backdrop-blur-sm text-offwhite text-[10px] font-heading font-extrabold uppercase tracking-widest px-2.5 py-1 rounded-sm">
                 {selectedProduct.heroBadge || selectedProduct.category}
               </span>
@@ -79,14 +84,17 @@ export default function ProductDetailsModal() {
                   <button
                     key={idx}
                     onClick={() => setActiveImageIndex(idx)}
-                    className={`relative w-16 h-16 rounded-sm overflow-hidden flex-shrink-0 border-2 transition-all ${
+                    className={`relative w-16 h-16 rounded-sm overflow-hidden flex-shrink-0 border-2 bg-slate-100 transition-all ${
                       activeImageIndex === idx ? "border-orange scale-105" : "border-transparent opacity-70 hover:opacity-100"
                     }`}
                   >
                     <Image
-                      src={img}
+                      src={optimizeCloudinaryUrl(img, 200)}
                       alt={`${selectedProduct.name} preview ${idx + 1}`}
                       fill
+                      unoptimized={isCloudinaryUrl(img)}
+                      loading="lazy"
+                      sizes="80px"
                       className="object-cover"
                     />
                   </button>

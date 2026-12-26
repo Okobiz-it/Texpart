@@ -4,6 +4,7 @@ import React, { useState, useEffect } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { ChevronRight } from "lucide-react";
+import { isCloudinaryUrl, optimizeCloudinaryUrl } from "@/lib/cloudinaryUrl";
 
 export default function ProductRangeSection() {
   const [featuredList, setFeaturedList] = useState<any[]>([]);
@@ -94,7 +95,10 @@ export default function ProductRangeSection() {
         ) : (
           <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3 sm:gap-4">
             {featuredList.slice(0, 10).map((item, idx) => {
-              const key = `${item._id || item.id || idx}-${item.frontImage || item.image || ""}`;
+              const rawSrc = item.frontImage || item.image || item.logoUrl || "";
+              const isCloudinary = isCloudinaryUrl(rawSrc);
+              const imgSrc = optimizeCloudinaryUrl(rawSrc, 600);
+              const key = `${item._id || item.id || idx}-${rawSrc}`;
               const isLoaded = Boolean(loadedImages[key]);
               return (
                 <Link
@@ -106,15 +110,18 @@ export default function ProductRangeSection() {
                     {!isLoaded && (
                       <div className="absolute inset-0 bg-slate-200/80 animate-pulse" />
                     )}
-                    {(item.frontImage || item.image || item.logoUrl) && (
+                    {imgSrc && (
                       <Image
-                        src={item.frontImage || item.image || item.logoUrl}
+                        src={imgSrc}
                         alt={item.name}
                         fill
+                        unoptimized={isCloudinary}
+                        loading="lazy"
+                        decoding="async"
                         className={`object-cover transition-all duration-300 group-hover:scale-105 ${
                           isLoaded ? "opacity-100" : "opacity-0"
                         }`}
-                        sizes="220px"
+                        sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 280px"
                         onLoad={() => markLoaded(key)}
                         onError={() => markLoaded(key)}
                       />

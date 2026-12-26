@@ -1,20 +1,31 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useRef, useEffect } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { Product } from "@/types";
+import { isCloudinaryUrl, optimizeCloudinaryUrl } from "@/lib/cloudinaryUrl";
 
 interface ProductCardProps {
   product: Product;
 }
 
 export default function ProductCard({ product }: ProductCardProps) {
-  const imgSrc = (product as any).frontImage || product.image || "";
+  const rawSrc = (product as any).frontImage || product.image || "";
+  const isCloudinary = isCloudinaryUrl(rawSrc);
+  // Request a crisp 2x Retina-ready width directly from Cloudinary CDN
+  const imgSrc = optimizeCloudinaryUrl(rawSrc, 600);
   const [isLoaded, setIsLoaded] = useState(false);
+  const imgRef = useRef<HTMLImageElement | null>(null);
 
+  // Immediately reveal already-cached images (prevents stuck skeleton flash on reload/back-nav)
   useEffect(() => {
-    setIsLoaded(false);
+    const el = imgRef.current;
+    if (el && el.complete && el.naturalWidth > 0) {
+      setIsLoaded(true);
+    } else if (!imgSrc) {
+      setIsLoaded(true);
+    }
   }, [imgSrc]);
 
   return (
@@ -29,13 +40,17 @@ export default function ProductCard({ product }: ProductCardProps) {
         )}
         {imgSrc && (
           <Image
+            ref={imgRef}
             src={imgSrc}
             alt={product.name}
             fill
+            unoptimized={isCloudinary}
+            loading="lazy"
+            decoding="async"
             className={`object-cover transition-all duration-300 group-hover:scale-105 ${
               isLoaded ? "opacity-100" : "opacity-0"
             }`}
-            sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 180px"
+            sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 280px"
             onLoad={() => setIsLoaded(true)}
             onError={() => setIsLoaded(true)}
           />

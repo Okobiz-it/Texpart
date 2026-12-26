@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect } from "react";
 import Image from "next/image";
+import { isCloudinaryUrl, optimizeCloudinaryUrl } from "@/lib/cloudinaryUrl";
 
 export default function ClientsSection() {
   const [clients, setClients] = useState<any[]>([]);
@@ -73,7 +74,9 @@ export default function ClientsSection() {
         ) : (
           <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3 sm:gap-4 max-w-5xl mx-auto">
             {clients.map((client, idx) => {
-              const src = client.logoUrl || client.image || "";
+              const rawSrc = client.logoUrl || client.image || "";
+              const isCloudinary = isCloudinaryUrl(rawSrc);
+              const src = optimizeCloudinaryUrl(rawSrc, 320);
               const isLoaded = Boolean(src && loadedImages[src]);
               return (
                 <div
@@ -89,6 +92,9 @@ export default function ClientsSection() {
                         src={src}
                         alt={client.name || "Client"}
                         fill
+                        unoptimized={isCloudinary}
+                        loading="lazy"
+                        sizes="200px"
                         className={`object-contain p-1 group-hover:scale-105 transition-all duration-300 ${
                           isLoaded ? "opacity-100" : "opacity-0"
                         }`}

@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect, useCallback, useRef } from "react";
 import Image from "next/image";
+import { isCloudinaryUrl, optimizeCloudinaryUrl } from "@/lib/cloudinaryUrl";
 import { useQuote } from "@/context/QuoteContext";
 import {
   Maximize2,
@@ -279,13 +280,16 @@ export default function GalleryPage() {
                       )}
                       {item.image && (
                         <Image
-                          src={item.image}
+                          src={optimizeCloudinaryUrl(item.image, 600)}
                           alt={item.title || "Gallery photo"}
                           fill
+                          unoptimized={isCloudinaryUrl(item.image)}
+                          loading="lazy"
+                          decoding="async"
                           className={`object-cover transition-all duration-300 group-hover:scale-105 ${
                             isLoaded ? "opacity-100" : "opacity-0"
                           }`}
-                          sizes="(max-width: 640px) 50vw, (max-width: 1024px) 25vw, 20vw"
+                          sizes="(max-width: 640px) 50vw, (max-width: 1024px) 25vw, 280px"
                           onLoad={() => markImageLoaded(imgKey)}
                           onError={() => markImageLoaded(imgKey)}
                         />
@@ -500,13 +504,14 @@ export default function GalleryPage() {
                       : "opacity-0 z-0 pointer-events-none"
                   }`}
                 >
-                  {item.image && (
+                  {item.image && Math.abs(activeIndex - idx) <= 1 && (
                     <Image
-                      src={item.image}
+                      src={optimizeCloudinaryUrl(item.image, 1600)}
                       alt={item.title || "Gallery photo"}
                       fill
+                      unoptimized={isCloudinaryUrl(item.image)}
                       className="object-contain select-none"
-                      priority={Math.abs(activeIndex - idx) <= 1}
+                      priority={activeIndex === idx}
                       sizes="100vw"
                     />
                   )}
@@ -563,9 +568,11 @@ export default function GalleryPage() {
                   >
                     {thumb.image && (
                       <Image
-                        src={thumb.image}
+                        src={optimizeCloudinaryUrl(thumb.image, 200)}
                         alt={thumb.title || `Thumb ${idx + 1}`}
                         fill
+                        unoptimized={isCloudinaryUrl(thumb.image)}
+                        loading="lazy"
                         className="object-cover"
                         sizes="64px"
                       />

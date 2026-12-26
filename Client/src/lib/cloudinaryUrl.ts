@@ -1,11 +1,20 @@
 /**
- * Rewrites a Cloudinary delivery URL to serve automatically optimized
- * format (AVIF/WebP), quality, and width directly from Cloudinary's CDN,
- * bypassing the server-side /_next/image proxy bottleneck.
+ * Returns true if the URL is hosted on Cloudinary's image delivery CDN.
  */
-export function optimizeCloudinaryUrl(url: string, width: number = 1920): string {
+export function isCloudinaryUrl(url?: string | null): boolean {
+  if (!url || typeof url !== "string") return false;
+  return url.includes("res.cloudinary.com") && url.includes("/image/upload/");
+}
+
+/**
+ * Rewrites a Cloudinary delivery URL to serve automatically optimized
+ * format (AVIF/WebP), crisp quality (q_auto:good), and capped width
+ * directly from Cloudinary's global CDN, bypassing the server-side
+ * /_next/image proxy bottleneck on shared hosting.
+ */
+export function optimizeCloudinaryUrl(url?: string | null, width: number = 1200): string {
   if (!url || typeof url !== "string") return "";
-  if (!url.includes("res.cloudinary.com") || !url.includes("/image/upload/")) {
+  if (!isCloudinaryUrl(url)) {
     return url;
   }
   // Avoid duplicating transforms if already present
@@ -14,6 +23,6 @@ export function optimizeCloudinaryUrl(url: string, width: number = 1920): string
   }
   return url.replace(
     "/image/upload/",
-    `/image/upload/f_auto,q_auto,w_${width},c_limit/`
+    `/image/upload/f_auto,q_auto:good,w_${width},c_limit/`
   );
 }

@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect } from "react";
 import Image from "next/image";
+import { isCloudinaryUrl, optimizeCloudinaryUrl } from "@/lib/cloudinaryUrl";
 
 export default function CertificationsSection() {
   const [certifications, setCertifications] = useState<any[]>([]);
@@ -87,7 +88,9 @@ export default function CertificationsSection() {
                     aria-hidden={trackIdx === 1}
                   >
                     {trackItems.map((cert, idx) => {
-                      const src = cert.logoUrl || cert.image || "";
+                      const rawSrc = cert.logoUrl || cert.image || "";
+                      const isCloudinary = isCloudinaryUrl(rawSrc);
+                      const src = optimizeCloudinaryUrl(rawSrc, 320);
                       const isLoaded = Boolean(src && loadedImages[src]);
                       return (
                         <div
@@ -103,6 +106,9 @@ export default function CertificationsSection() {
                                 src={src}
                                 alt={cert.name || "Certification"}
                                 fill
+                                unoptimized={isCloudinary}
+                                loading="lazy"
+                                sizes="140px"
                                 className={`object-contain transition-opacity duration-300 ${
                                   isLoaded ? "opacity-100" : "opacity-0"
                                 }`}
