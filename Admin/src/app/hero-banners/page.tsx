@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import Image from "next/image";
+import SmartImage from "@/components/SmartImage";
 import {
   ImageIcon,
   UploadCloud,
@@ -311,10 +311,11 @@ export default function HeroBannersPage() {
                   {previewUrl ? (
                     <div className="space-y-2">
                       <div className="relative w-full aspect-[3584/1184] bg-slate-100 rounded-[4px] overflow-hidden border border-slate-200 shadow-xs">
-                        <Image
+                        <SmartImage
                           src={previewUrl}
                           alt="Banner Preview"
-                          fill
+                          cdnWidth={800}
+                          sizes="(max-width: 1024px) 100vw, 450px"
                           className="object-cover"
                         />
                       </div>
@@ -428,10 +429,11 @@ export default function HeroBannersPage() {
                   >
                     <div className="flex items-center gap-3.5 min-w-0 flex-1">
                       <div className="relative w-28 sm:w-36 aspect-[3584/1184] bg-slate-100 rounded-[4px] overflow-hidden flex-shrink-0 border border-slate-200">
-                        <Image
+                        <SmartImage
                           src={b.imageUrl}
                           alt={b.title || "Slide"}
-                          fill
+                          cdnWidth={400}
+                          sizes="160px"
                           className="object-cover"
                         />
                       </div>

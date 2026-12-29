@@ -7,6 +7,19 @@ export function isCloudinaryUrl(url?: string | null): boolean {
 }
 
 /**
+ * Returns true for URLs that must bypass Next.js /_next/image optimization
+ * (Cloudinary CDN, blob previews, data URIs).
+ */
+export function shouldBypassNextImageOptimizer(url?: string | null): boolean {
+  if (!url || typeof url !== "string") return false;
+  return (
+    isCloudinaryUrl(url) ||
+    url.startsWith("blob:") ||
+    url.startsWith("data:")
+  );
+}
+
+/**
  * Rewrites a Cloudinary delivery URL to serve automatically optimized
  * format (AVIF/WebP), crisp quality (q_auto:good), and capped width
  * directly from Cloudinary's global CDN, bypassing the server-side

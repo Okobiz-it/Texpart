@@ -1,8 +1,7 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import Image from "next/image";
-import { isCloudinaryUrl, optimizeCloudinaryUrl } from "@/lib/cloudinaryUrl";
+import SmartImage from "@/components/SmartImage";
 
 export default function ClientsSection() {
   const [clients, setClients] = useState<any[]>([]);
@@ -75,33 +74,20 @@ export default function ClientsSection() {
           <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3 sm:gap-4 max-w-5xl mx-auto">
             {clients.map((client, idx) => {
               const rawSrc = client.logoUrl || client.image || "";
-              const isCloudinary = isCloudinaryUrl(rawSrc);
-              const src = optimizeCloudinaryUrl(rawSrc, 320);
-              const isLoaded = Boolean(src && loadedImages[src]);
               return (
                 <div
                   key={client._id || client.id || idx}
                   className="aspect-square sm:aspect-[4/3] bg-white border border-slate-200 hover:border-[#0066CC] rounded-[4px] p-3 sm:p-4 flex items-center justify-center shadow-sm hover:shadow-md transition-all group cursor-pointer"
                 >
                   <div className="relative w-full h-full">
-                    {!isLoaded && (
-                      <div className="absolute inset-0 rounded-[2px] bg-slate-200/80 animate-pulse" />
-                    )}
-                    {src && (
-                      <Image
-                        src={src}
-                        alt={client.name || "Client"}
-                        fill
-                        unoptimized={isCloudinary}
-                        loading="lazy"
-                        sizes="200px"
-                        className={`object-contain p-1 group-hover:scale-105 transition-all duration-300 ${
-                          isLoaded ? "opacity-100" : "opacity-0"
-                        }`}
-                        onLoad={() => markLoaded(src)}
-                        onError={() => markLoaded(src)}
-                      />
-                    )}
+                    <SmartImage
+                      src={rawSrc}
+                      alt={client.name || "Client"}
+                      cdnWidth={320}
+                      loading="lazy"
+                      sizes="200px"
+                      className="object-contain p-1 group-hover:scale-105 transition-transform duration-300"
+                    />
                   </div>
                 </div>
               );

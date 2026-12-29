@@ -1,8 +1,7 @@
 "use client";
 
 import React, { useState, useEffect, useCallback, useRef } from "react";
-import Image from "next/image";
-import { isCloudinaryUrl, optimizeCloudinaryUrl } from "@/lib/cloudinaryUrl";
+import SmartImage from "@/components/SmartImage";
 import { useQuote } from "@/context/QuoteContext";
 import {
   Maximize2,
@@ -275,25 +274,14 @@ export default function GalleryPage() {
                     className="group text-left bg-white rounded-[4px] border border-slate-200 hover:border-[#0066CC] overflow-hidden flex flex-col shadow-xs hover:shadow-md transition-all duration-200 cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#0066CC]/40"
                   >
                     <div className="relative w-full aspect-[4/3] overflow-hidden bg-slate-100">
-                      {!isLoaded && (
-                        <div className="absolute inset-0 bg-slate-200/80 animate-pulse" />
-                      )}
-                      {item.image && (
-                        <Image
-                          src={optimizeCloudinaryUrl(item.image, 600)}
-                          alt={item.title || "Gallery photo"}
-                          fill
-                          unoptimized={isCloudinaryUrl(item.image)}
-                          loading="lazy"
-                          decoding="async"
-                          className={`object-cover transition-all duration-300 group-hover:scale-105 ${
-                            isLoaded ? "opacity-100" : "opacity-0"
-                          }`}
-                          sizes="(max-width: 640px) 50vw, (max-width: 1024px) 25vw, 280px"
-                          onLoad={() => markImageLoaded(imgKey)}
-                          onError={() => markImageLoaded(imgKey)}
-                        />
-                      )}
+                      <SmartImage
+                        src={item.image}
+                        alt={item.title || "Gallery photo"}
+                        cdnWidth={600}
+                        loading="lazy"
+                        className="object-cover transition-transform duration-300 group-hover:scale-105"
+                        sizes="(max-width: 640px) 50vw, (max-width: 1024px) 25vw, 280px"
+                      />
 
                       {/* Hover Expand Overlay */}
                       <div className="absolute inset-0 bg-[#061730]/45 opacity-0 group-hover:opacity-100 transition-opacity duration-200 flex items-center justify-center">
@@ -505,14 +493,14 @@ export default function GalleryPage() {
                   }`}
                 >
                   {item.image && Math.abs(activeIndex - idx) <= 1 && (
-                    <Image
-                      src={optimizeCloudinaryUrl(item.image, 1600)}
+                    <SmartImage
+                      src={item.image}
                       alt={item.title || "Gallery photo"}
-                      fill
-                      unoptimized={isCloudinaryUrl(item.image)}
+                      cdnWidth={1600}
                       className="object-contain select-none"
                       priority={activeIndex === idx}
                       sizes="100vw"
+                      skeletonClassName="bg-white/10 animate-pulse"
                     />
                   )}
                 </div>
@@ -567,14 +555,14 @@ export default function GalleryPage() {
                     aria-label={`View image ${idx + 1}`}
                   >
                     {thumb.image && (
-                      <Image
-                        src={optimizeCloudinaryUrl(thumb.image, 200)}
+                      <SmartImage
+                        src={thumb.image}
                         alt={thumb.title || `Thumb ${idx + 1}`}
-                        fill
-                        unoptimized={isCloudinaryUrl(thumb.image)}
+                        cdnWidth={200}
                         loading="lazy"
                         className="object-cover"
                         sizes="64px"
+                        showSkeleton={false}
                       />
                     )}
                   </button>

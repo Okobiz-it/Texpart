@@ -1,9 +1,8 @@
 "use client";
 
-import React, { useState, useEffect, useCallback } from "react";
-import Image from "next/image";
+import React, { useState, useEffect } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
-import { optimizeCloudinaryUrl } from "@/lib/cloudinaryUrl";
+import SmartImage from "@/components/SmartImage";
 
 export interface HeroBannerItem {
   id: string | number;
@@ -25,7 +24,6 @@ export default function HeroSlider({ initialBanners }: HeroSliderProps) {
     hasInitial ? initialBanners : []
   );
   const [isFetching, setIsFetching] = useState(!hasInitial);
-  const [loadedSlides, setLoadedSlides] = useState<Record<string, boolean>>({});
 
   // Only fetch client-side if SSR didn't supply initial banners
   useEffect(() => {
@@ -51,16 +49,6 @@ export default function HeroSlider({ initialBanners }: HeroSliderProps) {
     };
   }, [hasInitial]);
 
-  const markSlideLoaded = useCallback((key: string) => {
-    setLoadedSlides((prev) => (prev[key] ? prev : { ...prev, [key]: true }));
-  }, []);
-
-  const activeBanner = heroBanners[currentSlide];
-  const activeKey = activeBanner
-    ? `${activeBanner.id ?? currentSlide}-${activeBanner.src || activeBanner.imageUrl || ""}`
-    : "";
-  const isActiveSlideLoaded = Boolean(activeKey && loadedSlides[activeKey]);
-
   useEffect(() => {
     if (isPaused || isFetching || heroBanners.length <= 1) return;
     const interval = setInterval(() => {
@@ -79,9 +67,6 @@ export default function HeroSlider({ initialBanners }: HeroSliderProps) {
     setCurrentSlide((prev) => (prev + 1) % heroBanners.length);
   };
 
-  // Never hide SSR-rendered first slide behind a skeleton opacity=0 wall (hurts LCP)
-  const showSkeleton = isFetching || (heroBanners.length > 0 && !hasInitial && !isActiveSlideLoaded);
-
   return (
     <section
       className="relative pt-[60px] sm:pt-[68px] lg:pt-[72px] bg-white border-b border-slate-200 overflow-hidden group"
@@ -89,7 +74,7 @@ export default function HeroSlider({ initialBanners }: HeroSliderProps) {
       onMouseLeave={() => setIsPaused(false)}
     >
       <div className="relative w-full aspect-[3584/1184] overflow-hidden bg-slate-100 shadow-sm">
-        {showSkeleton && (
+        {isFetching && (
           <div
             className="absolute inset-0 z-10 bg-gradient-to-r from-slate-200/80 via-slate-100 to-slate-200/80 animate-pulse"
             aria-label="Loading banner"
@@ -104,29 +89,23 @@ export default function HeroSlider({ initialBanners }: HeroSliderProps) {
           >
             {heroBanners.map((banner, idx) => {
               const rawSrc = banner.src || banner.imageUrl || "";
-              const isCloudinary = rawSrc.includes("res.cloudinary.com");
-              const imgSrc = optimizeCloudinaryUrl(rawSrc, 1920);
               const slideKey = `${banner.id ?? idx}-${rawSrc}`;
-              const isLoaded = Boolean(loadedSlides[slideKey]);
               const isFirstSsr = hasInitial && idx === 0;
-              if (!imgSrc) return null;
+              if (!rawSrc) return null;
 
               return (
                 <div key={slideKey} className="w-full h-full flex-shrink-0 relative">
-                  <Image
-                    src={imgSrc}
+                  <SmartImage
+                    src={rawSrc}
                     alt={banner.alt || banner.title || "Texpart Banner"}
-                    fill
-                    unoptimized={isCloudinary}
-                    className={`object-contain sm:object-cover transition-opacity duration-500 ${
-                      isFirstSsr || isLoaded ? "opacity-100" : "opacity-0"
-                    }`}
+                    cdnWidth={1920}
+                    instantReveal={isFirstSsr}
+                    className="object-contain sm:object-cover"
                     priority={idx === 0}
                     loading={idx === 0 ? "eager" : "lazy"}
                     fetchPriority={idx === 0 ? "high" : "low"}
                     sizes="100vw"
-                    onLoad={() => markSlideLoaded(slideKey)}
-                    onError={() => markSlideLoaded(slideKey)}
+                    skeletonClassName="bg-gradient-to-r from-slate-200/80 via-slate-100 to-slate-200/80 animate-pulse"
                   />
                 </div>
               );

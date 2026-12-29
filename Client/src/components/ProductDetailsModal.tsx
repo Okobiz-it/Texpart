@@ -1,12 +1,11 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import Image from "next/image";
 import Link from "next/link";
 import { useQuote } from "@/context/QuoteContext";
 import { X, Check, ArrowRight, ExternalLink } from "lucide-react";
 import RichTextContent from "@/components/RichTextContent";
-import { isCloudinaryUrl, optimizeCloudinaryUrl } from "@/lib/cloudinaryUrl";
+import SmartImage from "@/components/SmartImage";
 
 export default function ProductDetailsModal() {
   const { isProductModalOpen, closeProductModal, selectedProduct, openQuote } = useQuote();
@@ -62,17 +61,16 @@ export default function ProductDetailsModal() {
             {/* Main Image */}
             <div className="relative aspect-square w-full rounded-sm overflow-hidden bg-slate-100 shadow-sm border border-charcoal/5">
               {images[activeImageIndex] && (
-                <Image
-                  src={optimizeCloudinaryUrl(images[activeImageIndex], 1000)}
+                <SmartImage
+                  src={images[activeImageIndex]}
                   alt={selectedProduct.name}
-                  fill
-                  unoptimized={isCloudinaryUrl(images[activeImageIndex])}
-                  className="object-cover transition-all duration-300"
+                  cdnWidth={1000}
+                  className="object-cover"
                   sizes="(max-width: 768px) 100vw, 450px"
                   priority
                 />
               )}
-              <span className="absolute top-3 left-3 bg-charcoal/90 backdrop-blur-sm text-offwhite text-[10px] font-heading font-extrabold uppercase tracking-widest px-2.5 py-1 rounded-sm">
+              <span className="absolute top-3 left-3 z-10 bg-charcoal/90 backdrop-blur-sm text-offwhite text-[10px] font-heading font-extrabold uppercase tracking-widest px-2.5 py-1 rounded-sm">
                 {selectedProduct.heroBadge || selectedProduct.category}
               </span>
             </div>
@@ -88,11 +86,10 @@ export default function ProductDetailsModal() {
                       activeImageIndex === idx ? "border-orange scale-105" : "border-transparent opacity-70 hover:opacity-100"
                     }`}
                   >
-                    <Image
-                      src={optimizeCloudinaryUrl(img, 200)}
+                    <SmartImage
+                      src={img}
                       alt={`${selectedProduct.name} preview ${idx + 1}`}
-                      fill
-                      unoptimized={isCloudinaryUrl(img)}
+                      cdnWidth={200}
                       loading="lazy"
                       sizes="80px"
                       className="object-cover"

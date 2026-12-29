@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import Image from "next/image";
+import SmartImage from "@/components/SmartImage";
 import { useRouter } from "next/navigation";
 import {
   Image as ImageIcon,
@@ -34,10 +34,11 @@ export default function ProductGridCard({
       <div>
         <div className="relative aspect-[4/3] rounded-[4px] overflow-hidden bg-slate-100 border border-slate-100 mb-3 group-hover:border-[#0066CC]/30 transition-colors">
           {prod.frontImage ? (
-            <Image
+            <SmartImage
               src={prod.frontImage}
               alt={prod.name}
-              fill
+              cdnWidth={480}
+              sizes="(max-width: 640px) 100vw, 320px"
               className="object-cover group-hover:scale-105 transition-transform duration-300"
             />
           ) : (
@@ -86,7 +87,7 @@ export default function ProductGridCard({
 
         <div className="flex items-center gap-1">
           <a
-            href={`http://localhost:3000/products/${prod.slug}`}
+            href={`https://texpartdesign.com/products/${prod.slug}`}
             target="_blank"
             rel="noreferrer"
             onClick={(e) => e.stopPropagation()}

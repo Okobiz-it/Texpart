@@ -1,15 +1,13 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import Image from "next/image";
 import Link from "next/link";
 import { ChevronRight } from "lucide-react";
-import { isCloudinaryUrl, optimizeCloudinaryUrl } from "@/lib/cloudinaryUrl";
+import SmartImage from "@/components/SmartImage";
 
 export default function ProductRangeSection() {
   const [featuredList, setFeaturedList] = useState<any[]>([]);
   const [isLoading, setIsLoading] = useState(true);
-  const [loadedImages, setLoadedImages] = useState<Record<string, boolean>>({});
 
   useEffect(() => {
     let isMounted = true;
@@ -39,10 +37,6 @@ export default function ProductRangeSection() {
       isMounted = false;
     };
   }, []);
-
-  const markLoaded = (key: string) => {
-    setLoadedImages((prev) => (prev[key] ? prev : { ...prev, [key]: true }));
-  };
 
   return (
     <section id="product-range" className="py-10 sm:py-14 bg-white border-b border-slate-200">
@@ -96,10 +90,6 @@ export default function ProductRangeSection() {
           <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3 sm:gap-4">
             {featuredList.slice(0, 10).map((item, idx) => {
               const rawSrc = item.frontImage || item.image || item.logoUrl || "";
-              const isCloudinary = isCloudinaryUrl(rawSrc);
-              const imgSrc = optimizeCloudinaryUrl(rawSrc, 600);
-              const key = `${item._id || item.id || idx}-${rawSrc}`;
-              const isLoaded = Boolean(loadedImages[key]);
               return (
                 <Link
                   key={item._id || item.id || idx}
@@ -107,25 +97,14 @@ export default function ProductRangeSection() {
                   className="group bg-white rounded-[4px] border border-slate-200 hover:border-[#0066CC] overflow-hidden flex flex-col transition-all duration-200 hover:shadow-sm"
                 >
                   <div className="relative w-full aspect-square overflow-hidden bg-slate-100">
-                    {!isLoaded && (
-                      <div className="absolute inset-0 bg-slate-200/80 animate-pulse" />
-                    )}
-                    {imgSrc && (
-                      <Image
-                        src={imgSrc}
-                        alt={item.name}
-                        fill
-                        unoptimized={isCloudinary}
-                        loading="lazy"
-                        decoding="async"
-                        className={`object-cover transition-all duration-300 group-hover:scale-105 ${
-                          isLoaded ? "opacity-100" : "opacity-0"
-                        }`}
-                        sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 280px"
-                        onLoad={() => markLoaded(key)}
-                        onError={() => markLoaded(key)}
-                      />
-                    )}
+                    <SmartImage
+                      src={rawSrc}
+                      alt={item.name}
+                      cdnWidth={600}
+                      loading="lazy"
+                      className="object-cover transition-transform duration-300 group-hover:scale-105"
+                      sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 280px"
+                    />
                   </div>
                   <div className="p-2 sm:p-2.5 text-center bg-white border-t border-slate-100 flex-grow flex items-center justify-center">
                     <h4 className="text-xs font-heading font-bold text-[#0A2540] group-hover:text-[#0066CC] transition-colors leading-tight">

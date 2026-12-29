@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import Image from "next/image";
+import SmartImage from "@/components/SmartImage";
 import { useRouter } from "next/navigation";
 import {
   Image as ImageIcon,
@@ -40,10 +40,11 @@ export default function ProductTableRow({
         <div className="flex items-center gap-3">
           <div className="relative w-12 h-12 rounded-[4px] overflow-hidden bg-slate-100 border border-slate-200 flex-shrink-0 group-hover:border-[#0066CC] transition-colors">
             {prod.frontImage ? (
-              <Image
+              <SmartImage
                 src={prod.frontImage}
                 alt={prod.name}
-                fill
+                cdnWidth={160}
+                sizes="48px"
                 className="object-cover"
               />
             ) : (
@@ -110,7 +111,7 @@ export default function ProductTableRow({
       <td className="px-4 py-3 text-right">
         <div className="flex items-center justify-end gap-1.5">
           <a
-            href={`http://localhost:3000/products/${prod.slug}`}
+            href={`https://texpartdesign.com/products/${prod.slug}`}
             target="_blank"
             rel="noreferrer"
             onClick={(e) => e.stopPropagation()}

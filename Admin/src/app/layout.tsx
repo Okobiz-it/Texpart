@@ -32,6 +32,9 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en" className={`${inter.variable} ${jakarta.variable}`}>
+      <head>
+        <link rel="preconnect" href="https://res.cloudinary.com" crossOrigin="anonymous" />
+      </head>
       <body className="flex flex-col lg:flex-row min-h-screen bg-slate-50 text-[#0A2540] font-sans antialiased">
         <Suspense fallback={<div className="w-64 bg-white border-r border-slate-200 hidden lg:block" />}>
           <AdminSidebar />

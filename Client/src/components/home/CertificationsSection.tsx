@@ -1,8 +1,7 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import Image from "next/image";
-import { isCloudinaryUrl, optimizeCloudinaryUrl } from "@/lib/cloudinaryUrl";
+import SmartImage from "@/components/SmartImage";
 
 export default function CertificationsSection() {
   const [certifications, setCertifications] = useState<any[]>([]);
@@ -89,33 +88,20 @@ export default function CertificationsSection() {
                   >
                     {trackItems.map((cert, idx) => {
                       const rawSrc = cert.logoUrl || cert.image || "";
-                      const isCloudinary = isCloudinaryUrl(rawSrc);
-                      const src = optimizeCloudinaryUrl(rawSrc, 320);
-                      const isLoaded = Boolean(src && loadedImages[src]);
                       return (
                         <div
                           key={`${trackIdx}-${cert._id || cert.id || idx}-${idx}`}
                           className="w-28 sm:w-32 h-28 sm:h-32 bg-white border border-slate-200 hover:border-[#0066CC] rounded-[4px] p-3 flex items-center justify-center flex-shrink-0 shadow-sm transition-all duration-200 hover:scale-110 hover:shadow-md cursor-pointer z-10"
                         >
                           <div className="relative w-full h-full">
-                            {!isLoaded && (
-                              <div className="absolute inset-0 rounded-[2px] bg-slate-200/80 animate-pulse" />
-                            )}
-                            {src && (
-                              <Image
-                                src={src}
-                                alt={cert.name || "Certification"}
-                                fill
-                                unoptimized={isCloudinary}
-                                loading="lazy"
-                                sizes="140px"
-                                className={`object-contain transition-opacity duration-300 ${
-                                  isLoaded ? "opacity-100" : "opacity-0"
-                                }`}
-                                onLoad={() => markLoaded(src)}
-                                onError={() => markLoaded(src)}
-                              />
-                            )}
+                            <SmartImage
+                              src={rawSrc}
+                              alt={cert.name || "Certification"}
+                              cdnWidth={320}
+                              loading="lazy"
+                              sizes="140px"
+                              className="object-contain"
+                            />
                           </div>
                         </div>
                       );

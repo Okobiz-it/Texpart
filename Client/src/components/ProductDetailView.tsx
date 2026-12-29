@@ -1,13 +1,12 @@
 "use client";
 
-import React, { useState, useCallback } from "react";
-import Image from "next/image";
+import React, { useState } from "react";
 import Link from "next/link";
 import { Product } from "@/types";
 import { useQuote } from "@/context/QuoteContext";
 import ProductCard from "@/components/ProductCard";
 import RichTextContent from "@/components/RichTextContent";
-import { isCloudinaryUrl, optimizeCloudinaryUrl } from "@/lib/cloudinaryUrl";
+import SmartImage from "@/components/SmartImage";
 import {
   ArrowLeft,
   ArrowRight,
@@ -26,7 +25,6 @@ export default function ProductDetailView({
 }: ProductDetailViewProps) {
   const { openQuote } = useQuote();
   const [activeImageIndex, setActiveImageIndex] = useState(0);
-  const [loadedImages, setLoadedImages] = useState<Record<number, boolean>>({});
 
   const images = (
     product.galleryImages && product.galleryImages.length > 0
@@ -35,12 +33,6 @@ export default function ProductDetailView({
         ? [product.image]
         : []
   ).filter(Boolean);
-
-  const markLoaded = useCallback((idx: number) => {
-    setLoadedImages((prev) => (prev[idx] ? prev : { ...prev, [idx]: true }));
-  }, []);
-
-  const isActiveLoaded = Boolean(loadedImages[activeImageIndex]);
 
   return (
     <div className="pt-32 sm:pt-36 pb-14 sm:pb-16 bg-white text-[#0A2540]">
@@ -85,49 +77,42 @@ export default function ProductDetailView({
           {/* Left Column: Expanded Gallery & Smooth Switcher (6 cols) */}
           <div className="lg:col-span-6 bg-slate-50 p-3 sm:p-5 flex flex-col justify-between border-b lg:border-b-0 lg:border-r border-slate-200">
             <div>
-              {/* Main Expanded Image Frame with Skeleton & Direct Cloudinary CDN */}
+              {/* Main Expanded Image Frame with SmartImage (Skeleton + Retry + Direct CDN) */}
               <div className="relative aspect-[4/3] w-full rounded-[4px] overflow-hidden bg-slate-100 shadow-sm border border-slate-200 group">
-                {images.length > 0 && !isActiveLoaded && (
-                  <div
-                    className="absolute inset-0 bg-gradient-to-r from-slate-200/80 via-slate-100 to-slate-200/80 animate-pulse z-0"
-                    aria-label="Loading product image"
-                    role="status"
+                {images.length === 0 ? (
+                  <SmartImage
+                    src=""
+                    alt={product.name}
+                    showSkeleton={false}
                   />
-                )}
-
-                {images.map((rawImg, idx) => {
-                  const isCloudinary = isCloudinaryUrl(rawImg);
-                  const imgSrc = optimizeCloudinaryUrl(rawImg, 1200);
-                  const isActive = activeImageIndex === idx;
-                  const isLoaded = Boolean(loadedImages[idx]);
-                  const isFirst = idx === 0;
-                  return (
-                    <div
-                      key={`${idx}-${rawImg}`}
-                      className={`absolute inset-0 transition-opacity duration-300 ease-in-out ${
-                        isActive
-                          ? "opacity-100 z-[1]"
-                          : "opacity-0 pointer-events-none z-[-1]"
-                      }`}
-                    >
-                      <Image
-                        src={imgSrc}
-                        alt={`${product.name} - ${idx + 1}`}
-                        fill
-                        unoptimized={isCloudinary}
-                        className={`object-cover transition-opacity duration-300 ${
-                          isFirst || isLoaded ? "opacity-100" : "opacity-0"
+                ) : (
+                  images.map((rawImg, idx) => {
+                    const isActive = activeImageIndex === idx;
+                    const isFirst = idx === 0;
+                    return (
+                      <div
+                        key={`${idx}-${rawImg}`}
+                        className={`absolute inset-0 transition-opacity duration-300 ease-in-out ${
+                          isActive
+                            ? "opacity-100 z-[1]"
+                            : "opacity-0 pointer-events-none z-[-1]"
                         }`}
-                        priority={isFirst}
-                        loading={isFirst || isActive ? "eager" : "lazy"}
-                        fetchPriority={isFirst ? "high" : "low"}
-                        sizes="(max-width: 1024px) 100vw, 50vw"
-                        onLoad={() => markLoaded(idx)}
-                        onError={() => markLoaded(idx)}
-                      />
-                    </div>
-                  );
-                })}
+                      >
+                        <SmartImage
+                          src={rawImg}
+                          alt={`${product.name} - ${idx + 1}`}
+                          cdnWidth={1200}
+                          className="object-cover"
+                          priority={isFirst}
+                          loading={isFirst || isActive ? "eager" : "lazy"}
+                          fetchPriority={isFirst ? "high" : "low"}
+                          sizes="(max-width: 1024px) 100vw, 50vw"
+                          skeletonClassName="bg-gradient-to-r from-slate-200/80 via-slate-100 to-slate-200/80 animate-pulse"
+                        />
+                      </div>
+                    );
+                  })
+                )}
 
                 {/* Left & Right Controllers */}
                 {images.length > 1 && (
@@ -164,32 +149,27 @@ export default function ProductDetailView({
               {/* Thumbnails */}
               {images.length > 1 && (
                 <div className="flex gap-2 mt-3 overflow-x-auto pb-1">
-                  {images.map((rawImg, idx) => {
-                    const isCloudinary = isCloudinaryUrl(rawImg);
-                    const thumbSrc = optimizeCloudinaryUrl(rawImg, 200);
-                    return (
-                      <button
-                        key={idx}
-                        type="button"
-                        onClick={() => setActiveImageIndex(idx)}
-                        className={`relative w-16 h-16 rounded-[4px] overflow-hidden flex-shrink-0 border-2 bg-slate-100 transition-all ${
-                          activeImageIndex === idx
-                            ? "border-[#0066CC] shadow-sm"
-                            : "border-transparent opacity-70 hover:opacity-100"
-                        }`}
-                      >
-                        <Image
-                          src={thumbSrc}
-                          alt={`${product.name} thumb ${idx + 1}`}
-                          fill
-                          unoptimized={isCloudinary}
-                          loading="lazy"
-                          sizes="80px"
-                          className="object-cover"
-                        />
-                      </button>
-                    );
-                  })}
+                  {images.map((rawImg, idx) => (
+                    <button
+                      key={idx}
+                      type="button"
+                      onClick={() => setActiveImageIndex(idx)}
+                      className={`relative w-16 h-16 rounded-[4px] overflow-hidden flex-shrink-0 border-2 bg-slate-100 transition-all ${
+                        activeImageIndex === idx
+                          ? "border-[#0066CC] shadow-sm"
+                          : "border-transparent opacity-70 hover:opacity-100"
+                      }`}
+                    >
+                      <SmartImage
+                        src={rawImg}
+                        alt={`${product.name} thumb ${idx + 1}`}
+                        cdnWidth={200}
+                        loading="lazy"
+                        sizes="80px"
+                        className="object-cover"
+                      />
+                    </button>
+                  ))}
                 </div>
               )}
             </div>

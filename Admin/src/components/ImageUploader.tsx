@@ -1,7 +1,8 @@
 "use client";
 
 import React, { useState } from "react";
-import Image from "next/image";
+import SmartImage from "@/components/SmartImage";
+import { MAX_UPLOAD_BYTES } from "@/lib/security";
 import {
   UploadCloud,
   X,
@@ -40,6 +41,10 @@ export default function ImageUploader({
 
     for (let i = 0; i < files.length; i++) {
       const file = files[i];
+      if (file.size > MAX_UPLOAD_BYTES) {
+        setUploadError(`"${file.name}" exceeds the 10 MB maximum image size.`);
+        continue;
+      }
       const formData = new FormData();
       formData.append("file", file);
       formData.append("folder", "texpart/products");
@@ -133,7 +138,7 @@ export default function ImageUploader({
               {isUploading ? "Uploading images..." : "Click to Upload Product Images"}
             </p>
             <p className="text-[11px] text-slate-500 mt-0.5">
-              Select multiple photos (PNG, JPG, WebP).
+              Select multiple photos (PNG, JPG, WebP, GIF &mdash; max 10 MB each).
             </p>
           </div>
         </label>
@@ -187,12 +192,12 @@ export default function ImageUploader({
                       : "border-slate-200 hover:border-slate-300"
                   }`}
                 >
-                  <Image
+                  <SmartImage
                     src={imgUrl}
                     alt={`Product image ${idx + 1}`}
-                    fill
-                    className="object-cover"
+                    cdnWidth={500}
                     sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 350px"
+                    className="object-cover"
                   />
 
                   {/* Top Bar: Front Badge & Remove Button */}

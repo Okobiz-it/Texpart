@@ -1,9 +1,9 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import Image from "next/image";
 import { useQuote } from "@/context/QuoteContext";
 import { X, MapPin, Maximize2, Minimize2 } from "lucide-react";
+import SmartImage from "@/components/SmartImage";
 
 export default function LightboxModal() {
   const { isLightboxOpen, closeLightbox, lightboxItem } = useQuote();
@@ -81,13 +81,14 @@ export default function LightboxModal() {
         /* True Fullscreen Edge-to-Edge View */
         <div className="relative w-screen h-screen flex items-center justify-center p-2 sm:p-6">
           <div className="relative w-full h-full max-w-[98vw] max-h-[96vh]">
-            <Image
+            <SmartImage
               src={lightboxItem.src}
               alt={lightboxItem.title}
-              fill
+              cdnWidth={1600}
               className="object-contain"
               priority
               sizes="100vw"
+              skeletonClassName="bg-white/10 animate-pulse"
             />
           </div>
         </div>
@@ -95,13 +96,14 @@ export default function LightboxModal() {
         /* Normal Centered Modal View */
         <div className="relative z-10 max-w-5xl w-full max-h-[85vh] flex flex-col items-center">
           <div className="relative w-full max-h-[72vh] aspect-[16/10] sm:aspect-[16/9] rounded-[4px] overflow-hidden shadow-2xl border border-white/20">
-            <Image
+            <SmartImage
               src={lightboxItem.src}
               alt={lightboxItem.title}
-              fill
+              cdnWidth={1600}
               className="object-contain"
               priority
               sizes="(max-width: 1280px) 90vw, 1200px"
+              skeletonClassName="bg-white/10 animate-pulse"
             />
           </div>
 

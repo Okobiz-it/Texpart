@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import Image from "next/image";
+import SmartImage from "@/components/SmartImage";
 import {
   ImageIcon,
   UploadCloud,
@@ -258,10 +258,11 @@ export default function GalleryAdminPage() {
                   className="bg-white border border-slate-200 rounded-[4px] overflow-hidden hover:border-[#0066CC] hover:shadow-md transition-all flex flex-col justify-between group"
                 >
                   <div className="relative aspect-square w-full bg-slate-100 overflow-hidden">
-                    <Image
+                    <SmartImage
                       src={item.image}
                       alt={item.title || "Gallery photo"}
-                      fill
+                      cdnWidth={400}
+                      sizes="(max-width: 640px) 50vw, (max-width: 1024px) 25vw, 220px"
                       className="object-cover group-hover:scale-105 transition-transform duration-300"
                     />
 
@@ -364,10 +365,11 @@ export default function GalleryAdminPage() {
                   {previewUrl ? (
                     <div className="space-y-2">
                       <div className="relative w-full h-44 bg-slate-100 rounded-[4px] overflow-hidden border border-slate-200 shadow-xs">
-                        <Image
+                        <SmartImage
                           src={previewUrl}
                           alt="Preview"
-                          fill
+                          cdnWidth={600}
+                          sizes="480px"
                           className="object-contain"
                         />
                       </div>

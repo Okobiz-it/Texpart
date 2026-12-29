@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect, useMemo } from "react";
 import Link from "next/link";
-import Image from "next/image";
+import SmartImage from "@/components/SmartImage";
 import {
   Package,
   Users,
@@ -496,10 +496,11 @@ export default function DashboardPage() {
                   >
                     <div className="flex items-center gap-3 min-w-0">
                       <div className="relative w-16 h-10 rounded-[4px] overflow-hidden bg-slate-200 flex-shrink-0 border border-slate-200">
-                        <Image
+                        <SmartImage
                           src={slide.imageUrl}
                           alt={slide.title || "Slide"}
-                          fill
+                          cdnWidth={200}
+                          sizes="64px"
                           className="object-cover"
                         />
                       </div>

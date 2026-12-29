@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import Image from "next/image";
+import SmartImage from "@/components/SmartImage";
 import {
   Users,
   UploadCloud,
@@ -336,10 +336,11 @@ export default function ClientPartnersPage() {
                   {previewUrl ? (
                     <div className="space-y-2">
                       <div className="relative w-36 h-16 mx-auto bg-white p-2 border border-slate-200 rounded-[4px] shadow-xs">
-                        <Image
+                        <SmartImage
                           src={previewUrl}
                           alt="Preview"
-                          fill
+                          cdnWidth={320}
+                          sizes="160px"
                           className="object-contain p-1"
                         />
                       </div>
@@ -437,10 +438,11 @@ export default function ClientPartnersPage() {
                     className="p-3 bg-white border border-slate-200 rounded-[4px] hover:border-slate-300 hover:shadow-xs transition-all group relative flex flex-col justify-between"
                   >
                     <div className="relative w-full h-16 bg-slate-50/60 rounded-[4px] p-2 flex items-center justify-center">
-                      <Image
+                      <SmartImage
                         src={item.logoUrl}
                         alt={item.name || "Client Logo"}
-                        fill
+                        cdnWidth={320}
+                        sizes="180px"
                         className="object-contain p-2"
                       />
                     </div>
