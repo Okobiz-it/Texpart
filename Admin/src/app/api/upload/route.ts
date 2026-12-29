@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { uploadToCloudinary, deleteFromCloudinary } from "@/lib/cloudinary";
+import { compressImageBuffer, compressDataUri } from "@/lib/imageCompress";
 import {
   ALLOWED_UPLOAD_MIMES,
   MAX_UPLOAD_BYTES,
@@ -48,8 +49,15 @@ export async function POST(req: NextRequest) {
       }
 
       const bytes = await file.arrayBuffer();
-      const buffer = Buffer.from(bytes);
-      const base64 = `data:${file.type};base64,${buffer.toString("base64")}`;
+      const rawBuffer = Buffer.from(bytes);
+
+      // Silently compress image with sharp before uploading to Cloudinary
+      const { buffer, mimeType } = await compressImageBuffer(
+        rawBuffer,
+        file.type,
+        folder
+      );
+      const base64 = `data:${mimeType};base64,${buffer.toString("base64")}`;
 
       const result = await uploadToCloudinary(base64, folder);
       return NextResponse.json({
@@ -74,7 +82,10 @@ export async function POST(req: NextRequest) {
         return NextResponse.json({ error: check.error }, { status: 400 });
       }
 
-      const result = await uploadToCloudinary(file, folder);
+      // Silently compress image with sharp before uploading to Cloudinary
+      const compressedDataUri = await compressDataUri(file, folder);
+
+      const result = await uploadToCloudinary(compressedDataUri, folder);
       return NextResponse.json({
         success: true,
         url: result.secure_url,
