@@ -8,35 +8,15 @@ export async function GET(req: NextRequest) {
   try {
     await connectToDatabase();
     const { searchParams } = new URL(req.url);
-    const division = searchParams.get("division") as JobDivision | null;
+    const division = searchParams.get("division");
     const featured = searchParams.get("featured");
 
     const query: any = {};
-    if (division) {
-      if (division === "commercial-printing") {
-        query.$or = [
-          { division: "commercial-printing" },
-          { division: "commercial-jobs" },
-        ];
-      } else if (division === "garments-accessories") {
-        query.$or = [
-          { division: "garments-accessories" },
-          { division: "private-jobs" },
-        ];
-      } else if (division === "packaging-solutions" || division === "packaging") {
-        query.$or = [
-          { division: "packaging-solutions" },
-          { division: "packaging" },
-          { category: { $regex: /packaging|box|bag|carton/i } },
-        ];
-      } else if (division === "promotional-products") {
-        query.$or = [
-          { division: "promotional-products" },
-          { category: { $regex: /gift|promotional|calendar|diary/i } },
-        ];
-      } else {
-        query.division = division;
-      }
+    if (division && division !== "all") {
+      // Strictly match the product's own assigned division (normalize packaging alias only)
+      const normalizedDivision =
+        division === "packaging" ? "packaging-solutions" : division;
+      query.division = normalizedDivision;
     }
     if (featured === "true") {
       query.isFeatured = true;

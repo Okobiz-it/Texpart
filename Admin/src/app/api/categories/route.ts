@@ -54,12 +54,8 @@ export async function GET(req: NextRequest) {
         const pSlug = (p.slug || "").toLowerCase().trim();
         const pDiv = (p.division || "").toLowerCase().trim();
 
-        // Division check: exact match or compatible legacy division
-        const isDivMatch =
-          pDiv === catDiv ||
-          (catDiv === "commercial-printing" && (pDiv === "commercial-jobs" || pDiv === "commercial-printing")) ||
-          (["garments-accessories", "packaging-solutions", "promotional-products"].includes(catDiv) &&
-            (pDiv === "private-jobs" || pDiv === catDiv));
+        // Strict division match
+        const isDivMatch = pDiv === catDiv;
 
         // Category/Name/Slug check
         const isNameOrCatMatch =

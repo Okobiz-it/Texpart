@@ -189,13 +189,7 @@ export default function ProductForm({
         if (!isMounted) return;
         if (data.success && data.product) {
           const prod: ProductItem = data.product;
-          const rawDiv = (prod.division || initialDivision) as string;
-          const prodDiv: JobDivision =
-            rawDiv === "commercial-jobs"
-              ? "commercial-printing"
-              : rawDiv === "private-jobs"
-              ? "garments-accessories"
-              : (rawDiv as JobDivision);
+          const prodDiv = (prod.division || initialDivision) as JobDivision;
           setName(prod.name || "");
           setSlug(prod.slug || "");
           setDivision(prodDiv);
