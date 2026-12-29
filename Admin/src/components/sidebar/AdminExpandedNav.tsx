@@ -207,8 +207,8 @@ export default function AdminExpandedNav({
 
               {/* 4 Core Divisions (No grandchild subcategories) */}
               {[
-                { id: "commercial-printing", label: "Commercial Printing", icon: "printer" },
                 { id: "garments-accessories", label: "Garments Accessories", icon: "shirt" },
+                { id: "commercial-printing", label: "Commercial Printing", icon: "printer" },
                 { id: "packaging-solutions", label: "Packaging", icon: "package" },
                 { id: "promotional-products", label: "Promotional Products", icon: "gift" },
               ].map((div) => {

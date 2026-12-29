@@ -160,8 +160,8 @@ export default function AdminCollapsedRail({
             </Link>
 
             {[
-              { id: "commercial-printing", label: "Commercial Printing", icon: "printer" },
               { id: "garments-accessories", label: "Garments Accessories", icon: "shirt" },
+              { id: "commercial-printing", label: "Commercial Printing", icon: "printer" },
               { id: "packaging-solutions", label: "Packaging", icon: "package" },
               { id: "promotional-products", label: "Promotional Products", icon: "gift" },
             ].map((div) => {

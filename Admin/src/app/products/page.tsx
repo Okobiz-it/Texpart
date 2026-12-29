@@ -40,18 +40,18 @@ function ProductsPageContent() {
       icon: "package",
     },
     {
-      id: "commercial-printing",
-      label: "Commercial Printing",
-      title: "Commercial Printing Solutions",
-      subtitle: "Manage business cards, flyers, brochures, catalogues, calendars, posters, stickers, and books.",
-      icon: "printer",
-    },
-    {
       id: "garments-accessories",
       label: "Garments Accessories",
       title: "Garments Accessories & Trims",
       subtitle: "Manage woven labels, hangtags, heat transfers, leather patches, drawstrings, tapes, and buttons.",
       icon: "shirt",
+    },
+    {
+      id: "commercial-printing",
+      label: "Commercial Printing",
+      title: "Commercial Printing Solutions",
+      subtitle: "Manage business cards, flyers, brochures, catalogues, calendars, posters, stickers, and books.",
+      icon: "printer",
     },
     {
       id: "packaging-solutions",

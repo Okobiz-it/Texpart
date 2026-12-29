@@ -279,7 +279,7 @@ function LoginForm() {
                     autoComplete="email"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
-                    placeholder="texpartdesign@gmail.com"
+                    placeholder="example@gmail.com"
                     className="w-full pl-10 pr-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-[4px] text-xs font-medium text-[#0A2540] placeholder-slate-400 focus:bg-white focus:outline-none focus:border-[#0066CC] focus:ring-2 focus:ring-[#0066CC]/20 transition-all"
                   />
                 </div>
