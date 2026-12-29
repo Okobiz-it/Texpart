@@ -1,5 +1,3 @@
-import sharp from "sharp";
-
 interface CompressTarget {
   maxWidth: number;
   maxHeight: number;
@@ -36,6 +34,8 @@ export async function compressImageBuffer(
   }
 
   try {
+    const sharpModule = await import("sharp");
+    const sharp = sharpModule.default;
     const metadata = await sharp(buffer).metadata();
 
     // Preserve animated GIFs untouched
