@@ -10,8 +10,8 @@ export const METRICS = {
   LINE_H: 11.5 * 1.38, // ~15.87px
   PARA_MARGIN: 2.5,
   LI_MARGIN: 2.0,
-  TABLE_SCOPE_CHARS: 28,
-  TABLE_PART_CHARS: 56,
+  TABLE_SCOPE_CHARS: 22,
+  TABLE_PART_CHARS: 40,
   TABLE_LINE_H: 15,
   TABLE_ROW_PAD: 9, // 8px padding + 1px border
 };

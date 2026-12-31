@@ -1,3 +1,32 @@
+export type QuotationCurrency = "NONE" | "BDT" | "USD";
+
+export function getCurrencySymbol(currency?: QuotationCurrency | string | null): string {
+  if (currency === "BDT") return "৳";
+  if (currency === "USD") return "$";
+  return "";
+}
+
+export function formatCurrencyValue(
+  val: number | string | undefined | null,
+  currency?: QuotationCurrency | string | null,
+  options?: { allowEmpty?: boolean; suffix?: string }
+): string {
+  const { allowEmpty = false, suffix = "/-" } = options || {};
+  const sym = getCurrencySymbol(currency);
+
+  if (val === undefined || val === null || String(val).trim() === "") {
+    if (allowEmpty) return "";
+    return sym ? `${sym} 0${suffix}` : `0${suffix}`;
+  }
+
+  const raw = String(val).trim();
+  const num = parseFloat(raw.replace(/[^0-9.-]/g, ""));
+  if (isNaN(num)) return raw;
+
+  const formattedNum = num.toLocaleString(currency === "USD" ? "en-US" : "en-IN");
+  return sym ? `${sym} ${formattedNum}${suffix}` : `${formattedNum}${suffix}`;
+}
+
 export interface QuotationColumn {
   key: string;
   label: string;
@@ -8,14 +37,54 @@ export interface SoftwareRow {
   sl: number | string;
   scope: string;
   particulars: string;
+  qty?: string;
+  unit_price?: number | string;
   amount?: number | string;
 }
 
+/**
+ * Extracts the first numeric value from a free-text quantity string.
+ * Examples: "200" -> 200, "200 Piece" -> 200, "1,500 pcs" -> 1500, "200 + 50" -> 200.
+ */
+export function extractNumericQuantity(raw?: number | string | null): number | null {
+  if (raw === undefined || raw === null) return null;
+  const cleaned = String(raw).replace(/,/g, "").trim();
+  if (!cleaned) return null;
+  const match = cleaned.match(/\d+(?:\.\d+)?/);
+  if (!match) return null;
+  const num = parseFloat(match[0]);
+  return Number.isFinite(num) ? num : null;
+}
+
+/**
+ * Allows only digits and a single decimal point (no letters, signs, or symbols).
+ */
+export function sanitizeDecimalInput(raw: string): string {
+  const cleaned = raw.replace(/[^0-9.]/g, "");
+  const firstDot = cleaned.indexOf(".");
+  if (firstDot === -1) return cleaned;
+  return (
+    cleaned.slice(0, firstDot + 1) +
+    cleaned.slice(firstDot + 1).replace(/\./g, "")
+  );
+}
+
+/**
+ * Formats a computed currency amount cleanly without floating-point noise.
+ */
+export function formatCalculatedAmount(value: number): string {
+  if (!Number.isFinite(value)) return "";
+  const rounded = Math.round(value * 100) / 100;
+  return String(rounded);
+}
+
 export const DEFAULT_SOFTWARE_COLUMNS: QuotationColumn[] = [
-  { key: "sl", label: "SL", width: "7%" },
-  { key: "scope", label: "Scope of Work / Item", width: "28%" },
-  { key: "particulars", label: "PARTICULARS & SPECIFICATIONS", width: "51%" },
-  { key: "amount", label: "AMOUNT", width: "14%" },
+  { key: "sl", label: "SL", width: "6%" },
+  { key: "scope", label: "Scope of Work / Item", width: "22%" },
+  { key: "particulars", label: "PARTICULARS & SPECIFICATIONS", width: "36%" },
+  { key: "qty", label: "Quantity (PC)", width: "11%" },
+  { key: "unit_price", label: "Rate/PC", width: "12%" },
+  { key: "amount", label: "AMOUNT", width: "13%" },
 ];
 
 export const DEFAULT_SOFTWARE_ROWS: SoftwareRow[] = [

@@ -12,6 +12,7 @@ export interface IQuotation extends Document {
   subject?: string;
 
   // Scope & Financials
+  currency?: "NONE" | "BDT" | "USD" | string;
   software_columns?: any[];
   software_rows?: any[];
   software_amount?: number;
@@ -65,6 +66,7 @@ const QuotationSchema = new Schema<IQuotation>(
       trim: true,
     },
 
+    currency: { type: String, enum: ["NONE", "BDT", "USD"], default: "NONE" },
     software_columns: { type: Schema.Types.Mixed, default: [] },
     software_rows: { type: Schema.Types.Mixed, default: [] },
     software_amount: { type: Number, default: 0 },
@@ -77,8 +79,8 @@ const QuotationSchema = new Schema<IQuotation>(
     additional_notes: { type: String, default: "" },
 
     company_signatory_name: { type: String, default: "Md. Tarkik Hasan" },
-    company_signatory_title: { type: String, default: "Managing Director, Texpart Ltd." },
-    company_phone: { type: String, default: "+880 1711-234567" },
+    company_signatory_title: { type: String, default: "Proprietor, Texpart design and accessories" },
+    company_phone: { type: String, default: "+880 1713084465" },
     company_email: { type: String, default: "info@texpartbd.com" },
 
     doc_type: { type: String, default: "QUOTATION" },

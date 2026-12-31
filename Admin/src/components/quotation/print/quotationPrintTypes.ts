@@ -1,4 +1,4 @@
-import { QuotationColumn, SoftwareRow } from "../quotation-defaults";
+import { QuotationColumn, QuotationCurrency, SoftwareRow } from "../quotation-defaults";
 
 export interface QuotationPrintData {
   id?: number | string;
@@ -11,6 +11,7 @@ export interface QuotationPrintData {
   phone?: string | null;
   email?: string | null;
   subject: string;
+  currency?: QuotationCurrency | string;
   software_columns?: QuotationColumn[];
   software_rows?: SoftwareRow[];
   software_amount?: number | string;

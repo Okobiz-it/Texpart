@@ -10,8 +10,8 @@ import {
   tokenizeHtmlBlocks,
   assembleBlocks,
   compileNarrativeText,
-  formatPrice,
 } from "@/components/quotation/print/quotationPrintEstimator";
+import { formatCurrencyValue } from "@/components/quotation/quotation-defaults";
 import { QuotationPageShell } from "@/components/quotation/print/QuotationPageComponents";
 import { QUOTATION_CSS } from "@/components/quotation/print/quotationPrintCss";
 import { format } from "@/lib/date";
@@ -213,11 +213,12 @@ export async function paginateMeasured(data: QuotationPrintData): Promise<Quotat
           return sum + (isNaN(num) ? 0 : num);
         }, 0)
       : data.grand_total || data.software_amount || 0;
-    const formattedGrandTotal = formatPrice(grandTotalValue);
+    const currency = data.currency || "NONE";
+    const formattedGrandTotal = formatCurrencyValue(grandTotalValue, currency);
     const inWordsDisplay =
       data.in_words && data.in_words.trim().length > 0
         ? data.in_words
-        : numberToWords(grandTotalValue);
+        : numberToWords(grandTotalValue, currency);
 
     const softwareRows = data.software_rows ? [...data.software_rows] : [];
     const narrativeHtml = compileNarrativeText(data);

@@ -16,7 +16,7 @@ export interface TexpartFooterBannerProps {
 }
 
 export const TexpartFooterBanner: React.FC<TexpartFooterBannerProps> = ({
-  phone = "+880 1711-234567",
+  phone = "+880 1713084465",
   email = "info@texpartbd.com",
   web = "www.texpartbd.com",
 }) => {

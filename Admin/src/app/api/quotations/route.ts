@@ -65,6 +65,7 @@ export async function GET(req: NextRequest) {
       phone: doc.phone || "",
       email: doc.email || "",
       subject: doc.subject || (doc.productName ? `Inquiry for ${doc.productName}` : "Official Quotation"),
+      currency: doc.currency || "NONE",
       software_columns: doc.software_columns || [],
       software_rows: doc.software_rows || [],
       software_amount: doc.software_amount || doc.grand_total || 0,
@@ -76,8 +77,8 @@ export async function GET(req: NextRequest) {
       deliverables: doc.deliverables || "",
       additional_notes: doc.additional_notes || "",
       company_signatory_name: doc.company_signatory_name || "Md. Tarkik Hasan",
-      company_signatory_title: doc.company_signatory_title || "Managing Director, Texpart Ltd.",
-      company_phone: doc.company_phone || "+880 1711-234567",
+      company_signatory_title: doc.company_signatory_title || "Proprietor, Texpart design and accessories",
+      company_phone: doc.company_phone || "+880 1713084465",
       company_email: doc.company_email || "info@texpartbd.com",
       doc_type: doc.doc_type || (doc.fullName && !doc.client_name ? "INQUIRY" : "QUOTATION"),
       status: doc.status || "DRAFT",
@@ -166,8 +167,10 @@ export async function POST(req: NextRequest) {
     const totalExisting = await Quotation.countDocuments({ doc_type: { $ne: "INQUIRY" } });
     const ref_no = (body.ref_no || "").trim() || generateNextRefNo(totalExisting);
 
+    const currency =
+      body.currency === "BDT" || body.currency === "USD" ? body.currency : "NONE";
     const grand_total = Number(body.grand_total || body.software_amount || 0);
-    const in_words = (body.in_words || "").trim() || numberToWords(grand_total);
+    const in_words = (body.in_words || "").trim() || numberToWords(grand_total, currency);
 
     const newQuotation = await Quotation.create({
       ref_no,
@@ -178,6 +181,7 @@ export async function POST(req: NextRequest) {
       phone: body.phone || "",
       email: body.email || "",
       subject: body.subject || "Quotation for Garment Packaging & Apparel Development Solutions",
+      currency,
       software_columns: body.software_columns || [],
       software_rows: body.software_rows || [],
       software_amount: Number(body.software_amount || grand_total),
@@ -189,8 +193,8 @@ export async function POST(req: NextRequest) {
       deliverables: body.deliverables || "",
       additional_notes: body.additional_notes || "",
       company_signatory_name: body.company_signatory_name || "Md. Tarkik Hasan",
-      company_signatory_title: body.company_signatory_title || "Managing Director, Texpart Ltd.",
-      company_phone: body.company_phone || "+880 1711-234567",
+      company_signatory_title: body.company_signatory_title || "Proprietor, Texpart design and accessories",
+      company_phone: body.company_phone || "+880 1713084465",
       company_email: body.company_email || "info@texpartbd.com",
       doc_type: "QUOTATION",
       status: body.status || "DRAFT",

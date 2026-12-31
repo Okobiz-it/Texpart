@@ -20,7 +20,12 @@ import {
   DEFAULT_SOFTWARE_COLUMNS,
   DEFAULT_SOFTWARE_ROWS,
   DEFAULT_UNIFIED_TERMS_AND_CONDITIONS,
+  QuotationCurrency,
   SoftwareRow,
+  extractNumericQuantity,
+  getCurrencySymbol,
+  sanitizeDecimalInput,
+  formatCalculatedAmount,
 } from "./quotation-defaults";
 import { QuotationPrintSheet } from "./quotation-print-sheet";
 import AdminRichTextEditor from "@/components/AdminRichTextEditor";
@@ -57,6 +62,14 @@ export default function QuotationForm({
       "Quotation for Garment Packaging & Apparel Development Solutions"
   );
 
+  // Currency (default None; optional BDT or Dollar applied across the whole quotation)
+  const [currency, setCurrency] = useState<QuotationCurrency>(
+    initialData?.currency === "BDT" || initialData?.currency === "USD"
+      ? initialData.currency
+      : "NONE"
+  );
+  const currencySymbol = getCurrencySymbol(currency);
+
   // Scope rows
   const [softwareRows, setSoftwareRows] = useState<SoftwareRow[]>(
     initialData?.software_rows?.length
@@ -74,13 +87,13 @@ export default function QuotationForm({
   }, [softwareRows]);
 
   const [inWords, setInWords] = useState(
-    initialData?.in_words || numberToWords(calculatedGrandTotal)
+    initialData?.in_words || numberToWords(calculatedGrandTotal, currency)
   );
 
-  // Auto-sync Amount in Words whenever row prices change
+  // Auto-sync Amount in Words whenever row prices or currency change
   useEffect(() => {
-    setInWords(numberToWords(calculatedGrandTotal));
-  }, [calculatedGrandTotal]);
+    setInWords(numberToWords(calculatedGrandTotal, currency));
+  }, [calculatedGrandTotal, currency]);
 
   // Terms & narrative
   const [termsAndConditions, setTermsAndConditions] = useState(
@@ -137,10 +150,10 @@ export default function QuotationForm({
     initialData?.company_signatory_name || "Md. Tarkik Hasan"
   );
   const [signatoryTitle, setSignatoryTitle] = useState(
-    initialData?.company_signatory_title || "Managing Director, Texpart Ltd."
+    initialData?.company_signatory_title || "Proprietor, Texpart design and accessories"
   );
   const [signatoryPhone, setSignatoryPhone] = useState(
-    initialData?.company_phone || "+880 1711-234567"
+    initialData?.company_phone || "+880 1713084465"
   );
 
   // Status & UI state
@@ -168,7 +181,7 @@ export default function QuotationForm({
     }
   }, [isEdit, refNo]);
 
-  // Scope rows mutations
+  // Scope rows mutations (auto-calculates Amount = numeric Qty × Unit Price; Amount remains manually editable)
   const handleUpdateRow = (
     index: number,
     field: keyof SoftwareRow,
@@ -176,7 +189,40 @@ export default function QuotationForm({
   ) => {
     setSoftwareRows((prev) => {
       const copy = [...prev];
-      copy[index] = { ...copy[index], [field]: value };
+      const existing = copy[index];
+
+      if (field === "qty") {
+        const nextQty = String(value ?? "");
+        const updatedRow: SoftwareRow = { ...existing, qty: nextQty };
+        const parsedQty = extractNumericQuantity(nextQty);
+        const rawUnitPrice = String(existing.unit_price ?? "").trim();
+        const unitPriceNum = rawUnitPrice === "" ? null : parseFloat(rawUnitPrice);
+        if (parsedQty !== null && unitPriceNum !== null && Number.isFinite(unitPriceNum)) {
+          updatedRow.amount = formatCalculatedAmount(parsedQty * unitPriceNum);
+        }
+        copy[index] = updatedRow;
+        return copy;
+      }
+
+      if (field === "unit_price") {
+        const sanitized = sanitizeDecimalInput(String(value ?? ""));
+        const updatedRow: SoftwareRow = { ...existing, unit_price: sanitized };
+        const parsedQty = extractNumericQuantity(existing.qty);
+        const unitPriceNum = sanitized === "" ? null : parseFloat(sanitized);
+        if (parsedQty !== null && unitPriceNum !== null && Number.isFinite(unitPriceNum)) {
+          updatedRow.amount = formatCalculatedAmount(parsedQty * unitPriceNum);
+        }
+        copy[index] = updatedRow;
+        return copy;
+      }
+
+      if (field === "amount") {
+        const sanitized = sanitizeDecimalInput(String(value ?? ""));
+        copy[index] = { ...existing, amount: sanitized };
+        return copy;
+      }
+
+      copy[index] = { ...existing, [field]: value };
       return copy;
     });
   };
@@ -188,6 +234,8 @@ export default function QuotationForm({
         sl: prev.length + 1,
         scope: "",
         particulars: "",
+        qty: "",
+        unit_price: "",
         amount: "",
       },
     ]);
@@ -215,6 +263,7 @@ export default function QuotationForm({
     phone,
     email,
     subject,
+    currency,
     software_columns: DEFAULT_SOFTWARE_COLUMNS,
     software_rows: softwareRows,
     software_amount: calculatedGrandTotal,
@@ -376,6 +425,8 @@ export default function QuotationForm({
           <div className="bg-white border border-slate-200 rounded-[4px] shadow-xs p-5 space-y-4">
             <QuotationScopeTable
               softwareRows={softwareRows}
+              currency={currency}
+              onCurrencyChange={setCurrency}
               onAddRow={handleAddRow}
               onUpdateRow={handleUpdateRow}
               onRemoveRow={handleRemoveRow}
@@ -393,7 +444,8 @@ export default function QuotationForm({
                     Calculated Grand Total
                   </span>
                   <span className="text-xl font-heading font-black text-[#0066CC]">
-                    ৳ {calculatedGrandTotal.toLocaleString("en-IN")}/-
+                    {currencySymbol ? `${currencySymbol} ` : ""}
+                    {calculatedGrandTotal.toLocaleString(currency === "USD" ? "en-US" : "en-IN")}/-
                   </span>
                 </div>
               </div>
@@ -505,7 +557,7 @@ export default function QuotationForm({
                   type="text"
                   value={signatoryTitle}
                   onChange={(e) => setSignatoryTitle(e.target.value)}
-                  placeholder="e.g. Managing Director, Texpart Ltd."
+                  placeholder="e.g. Proprietor, Texpart design and accessories"
                   className="w-full h-9 px-3 text-xs rounded-[4px] border border-slate-200 focus:outline-none focus:border-[#0066CC]"
                 />
               </div>
@@ -518,7 +570,7 @@ export default function QuotationForm({
                   type="text"
                   value={signatoryPhone}
                   onChange={(e) => setSignatoryPhone(e.target.value)}
-                  placeholder="e.g. +880 1711-234567"
+                  placeholder="e.g. +880 1713084465"
                   className="w-full h-9 px-3 text-xs rounded-[4px] border border-slate-200 focus:outline-none focus:border-[#0066CC]"
                 />
               </div>

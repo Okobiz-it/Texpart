@@ -44,7 +44,8 @@ export {
 export { QUOTATION_CSS } from "./print/quotationPrintCss";
 
 import type { QuotationPrintSheetProps, QuotationPageModel } from "./print/quotationPrintTypes";
-import { buildQuotationPages, formatPrice } from "./print/quotationPrintEstimator";
+import { buildQuotationPages } from "./print/quotationPrintEstimator";
+import { formatCurrencyValue } from "./quotation-defaults";
 import { QuotationPageShell } from "./print/QuotationPageComponents";
 import { QUOTATION_CSS } from "./print/quotationPrintCss";
 
@@ -78,6 +79,7 @@ export const QuotationPrintSheet: React.FC<QuotationPrintSheetProps> = ({
       phone: data.phone,
       email: data.email,
       subject: data.subject,
+      currency: data.currency || "NONE",
       grand_total: data.grand_total,
       in_words: data.in_words,
       rows: data.software_rows,
@@ -142,11 +144,12 @@ export const QuotationPrintSheet: React.FC<QuotationPrintSheetProps> = ({
         return sum + (isNaN(num) ? 0 : num);
       }, 0)
     : data.grand_total || data.software_amount || 0;
-  const formattedGrandTotal = formatPrice(grandTotalValue);
+  const currency = data.currency || "NONE";
+  const formattedGrandTotal = formatCurrencyValue(grandTotalValue, currency);
   const inWordsDisplay =
     data.in_words && data.in_words.trim().length > 0
       ? data.in_words
-      : numberToWords(grandTotalValue);
+      : numberToWords(grandTotalValue, currency);
 
   const safePages: QuotationPageModel[] =
     pages && pages.length > 0

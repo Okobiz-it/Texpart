@@ -43,6 +43,7 @@ export async function GET(
       phone: (doc as any).phone || "",
       email: (doc as any).email || "",
       subject: (doc as any).subject || "Official Quotation",
+      currency: (doc as any).currency || "NONE",
       software_columns: (doc as any).software_columns || [],
       software_rows: (doc as any).software_rows || [],
       software_amount: (doc as any).software_amount || (doc as any).grand_total || 0,
@@ -54,8 +55,8 @@ export async function GET(
       deliverables: (doc as any).deliverables || "",
       additional_notes: (doc as any).additional_notes || "",
       company_signatory_name: (doc as any).company_signatory_name || "Md. Tarkik Hasan",
-      company_signatory_title: (doc as any).company_signatory_title || "Managing Director, Texpart Ltd.",
-      company_phone: (doc as any).company_phone || "+880 1711-234567",
+      company_signatory_title: (doc as any).company_signatory_title || "Proprietor, Texpart design and accessories",
+      company_phone: (doc as any).company_phone || "+880 1713084465",
       company_email: (doc as any).company_email || "info@texpartbd.com",
       doc_type: (doc as any).doc_type || "QUOTATION",
       status: (doc as any).status || "DRAFT",
@@ -93,8 +94,10 @@ export async function PUT(
     const { id } = params;
     const body = await req.json();
 
+    const currency =
+      body.currency === "BDT" || body.currency === "USD" ? body.currency : "NONE";
     const grand_total = Number(body.grand_total || body.software_amount || 0);
-    const in_words = (body.in_words || "").trim() || numberToWords(grand_total);
+    const in_words = (body.in_words || "").trim() || numberToWords(grand_total, currency);
 
     const updateData: any = {
       ref_no: body.ref_no,
@@ -105,6 +108,7 @@ export async function PUT(
       phone: body.phone,
       email: body.email,
       subject: body.subject,
+      currency,
       software_columns: body.software_columns,
       software_rows: body.software_rows,
       software_amount: Number(body.software_amount || grand_total),
@@ -166,6 +170,7 @@ export async function PATCH(
       "phone",
       "email",
       "subject",
+      "currency",
       "grand_total",
       "software_amount",
       "in_words",

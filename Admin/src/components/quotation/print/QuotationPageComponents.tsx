@@ -2,7 +2,10 @@
 
 import React from "react";
 import { sanitizeHtml } from "@/lib/security";
-import { SoftwareRow } from "../quotation-defaults";
+import {
+  SoftwareRow,
+  formatCurrencyValue,
+} from "../quotation-defaults";
 import { QuotationPrintData, QuotationPageModel } from "./quotationPrintTypes";
 import { TexpartLetterheadPadBackground } from "../texpart-letterhead-page";
 
@@ -16,10 +19,10 @@ export const SignatoryBlock: React.FC<{ data: QuotationPrintData }> = ({ data })
           {data.company_signatory_name || "Md. Tarkik Hasan"}
         </div>
         <div className="text-zinc-600 text-[11px] font-medium">
-          {data.company_signatory_title || "Managing Director, Texpart Ltd."}
+          {data.company_signatory_title || "Proprietor, Texpart design and accessories"}
         </div>
         <div className="text-zinc-500 text-[10.5px]">
-          Direct: {data.company_phone || "+880 1711-234567"}
+          Direct: {data.company_phone || "+880 1713084465"}
         </div>
       </div>
       <div className="text-right flex flex-col items-end">
@@ -100,9 +103,10 @@ export const TableContinuesNote = () => (
 export const SoftwareTable: React.FC<{
   rows: SoftwareRow[];
   isLast: boolean;
+  currency?: string;
   formattedGrandTotal?: string;
   inWordsDisplay?: string;
-}> = ({ rows, isLast, formattedGrandTotal, inWordsDisplay }) => {
+}> = ({ rows, isLast, currency = "NONE", formattedGrandTotal, inWordsDisplay }) => {
   if (!rows || rows.length === 0) return null;
   return (
     <div className="shrink-0 mb-2 quotation-table-wrapper">
@@ -117,26 +121,38 @@ export const SoftwareTable: React.FC<{
               style={{ backgroundColor: "#2363ad", color: "#ffffff" }}
             >
               <th
-                style={{ width: "7%", backgroundColor: "#2363ad", color: "#ffffff" }}
-                className="quotation-th py-2 px-2 text-center text-[12px] font-bold uppercase tracking-wider border-r border-white/40 text-white"
+                style={{ width: "6%", backgroundColor: "#2363ad", color: "#ffffff" }}
+                className="quotation-th py-2 px-1.5 text-center text-[11px] font-bold uppercase tracking-wider border-r border-white/40 text-white"
               >
                 <span>SL</span>
               </th>
               <th
-                style={{ width: "28%", backgroundColor: "#2363ad", color: "#ffffff" }}
-                className="quotation-th py-2 px-3 text-left text-[12px] font-bold uppercase tracking-wider border-r border-white/40 text-white"
+                style={{ width: "22%", backgroundColor: "#2363ad", color: "#ffffff" }}
+                className="quotation-th py-2 px-2 text-left text-[11px] font-bold uppercase tracking-wider border-r border-white/40 text-white"
               >
                 <span>Scope of Work / Item</span>
               </th>
               <th
-                style={{ width: "51%", backgroundColor: "#2363ad", color: "#ffffff" }}
-                className="quotation-th py-2 px-3 text-left text-[12px] font-bold uppercase tracking-wider border-r border-white/40 text-white"
+                style={{ width: "36%", backgroundColor: "#2363ad", color: "#ffffff" }}
+                className="quotation-th py-2 px-2 text-left text-[11px] font-bold uppercase tracking-wider border-r border-white/40 text-white"
               >
                 <span>Particulars &amp; Specifications</span>
               </th>
               <th
-                style={{ width: "14%", backgroundColor: "#2363ad", color: "#ffffff" }}
-                className="quotation-th py-2 px-2 text-right text-[12px] font-bold uppercase tracking-wider text-white"
+                style={{ width: "11%", backgroundColor: "#2363ad", color: "#ffffff" }}
+                className="quotation-th py-2 px-1.5 text-center text-[11px] font-bold uppercase tracking-wider border-r border-white/40 text-white"
+              >
+                <span>Quantity (PC)</span>
+              </th>
+              <th
+                style={{ width: "12%", backgroundColor: "#2363ad", color: "#ffffff" }}
+                className="quotation-th py-2 px-1.5 text-right text-[11px] font-bold uppercase tracking-wider border-r border-white/40 text-white"
+              >
+                <span>Rate/PC</span>
+              </th>
+              <th
+                style={{ width: "13%", backgroundColor: "#2363ad", color: "#ffffff" }}
+                className="quotation-th py-2 px-2 text-right text-[11px] font-bold uppercase tracking-wider text-white"
               >
                 <span>Amount</span>
               </th>
@@ -150,34 +166,40 @@ export const SoftwareTable: React.FC<{
                 style={{ backgroundColor: "transparent", height: "auto" }}
               >
                 <td
-                  className="py-2 px-2 text-center font-bold text-zinc-900 align-top border-r border-zinc-400 w-[7%] bg-transparent text-[12px]"
+                  className="py-2 px-1.5 text-center font-bold text-zinc-900 align-top border-r border-zinc-400 w-[6%] bg-transparent text-[11.5px]"
                   style={{ backgroundColor: "transparent" }}
                 >
                   {row.sl || index + 1}
                 </td>
                 <td
-                  className="py-2 px-3 font-bold text-zinc-900 align-top border-r border-zinc-400 w-[28%] bg-transparent whitespace-pre-line leading-snug text-[12px]"
+                  className="py-2 px-2 font-bold text-zinc-900 align-top border-r border-zinc-400 w-[22%] bg-transparent whitespace-pre-line leading-snug text-[11.5px]"
                   style={{ backgroundColor: "transparent" }}
                 >
                   {row.scope}
                 </td>
                 <td
-                  className="py-2 px-3 text-black font-medium leading-snug align-top border-r border-zinc-400 w-[51%] bg-transparent whitespace-pre-line text-[12px] particulars-cell"
+                  className="py-2 px-2 text-black font-medium leading-snug align-top border-r border-zinc-400 w-[36%] bg-transparent whitespace-pre-line text-[11.5px] particulars-cell"
                   style={{ backgroundColor: "transparent", color: "#000000" }}
                 >
                   {row.particulars}
                 </td>
                 <td
-                  className="py-2 px-2 text-right font-bold text-zinc-900 text-[12px] align-top bg-transparent w-[14%] whitespace-nowrap"
+                  className="py-2 px-1.5 text-center font-medium text-zinc-900 align-top border-r border-zinc-400 w-[11%] bg-transparent text-[11.5px] leading-snug break-words"
                   style={{ backgroundColor: "transparent" }}
                 >
-                  {(() => {
-                    const val = row.amount;
-                    if (val === undefined || val === null || String(val).trim() === "") return "";
-                    if (typeof val === "string" && val.includes("/-")) return val;
-                    const num = parseFloat(String(val).replace(/[^0-9.-]/g, ""));
-                    return isNaN(num) ? String(val) : `${num.toLocaleString("en-IN")}/-`;
-                  })()}
+                  {row.qty ?? ""}
+                </td>
+                <td
+                  className="py-2 px-1.5 text-right font-medium text-zinc-900 align-top border-r border-zinc-400 w-[12%] bg-transparent text-[11.5px] whitespace-nowrap"
+                  style={{ backgroundColor: "transparent" }}
+                >
+                  {formatCurrencyValue(row.unit_price, currency, { allowEmpty: true })}
+                </td>
+                <td
+                  className="py-2 px-2 text-right font-bold text-zinc-900 text-[11.5px] align-top bg-transparent w-[13%] whitespace-nowrap"
+                  style={{ backgroundColor: "transparent" }}
+                >
+                  {formatCurrencyValue(row.amount, currency, { allowEmpty: true })}
                 </td>
               </tr>
             ))}
@@ -186,14 +208,14 @@ export const SoftwareTable: React.FC<{
             <tfoot className="border-t-2 border-zinc-900 bg-transparent" style={{ backgroundColor: "transparent" }}>
               <tr className="bg-transparent font-bold border-b border-zinc-800" style={{ backgroundColor: "transparent" }}>
                 <td
-                  colSpan={3}
+                  colSpan={5}
                   className="py-2 px-3.5 text-right text-[12px] font-bold text-zinc-900 border-r border-zinc-800 uppercase tracking-wide bg-transparent"
                   style={{ backgroundColor: "transparent" }}
                 >
                   Grand Total =
                 </td>
                 <td
-                  className="py-2 px-2 text-right text-[13px] font-bold text-zinc-900 bg-transparent whitespace-nowrap"
+                  className="py-2 px-2 text-right text-[12.5px] font-bold text-zinc-900 bg-transparent whitespace-nowrap"
                   style={{ backgroundColor: "transparent" }}
                 >
                   {formattedGrandTotal}
@@ -201,7 +223,7 @@ export const SoftwareTable: React.FC<{
               </tr>
               <tr className="bg-transparent font-bold" style={{ backgroundColor: "transparent" }}>
                 <td
-                  colSpan={4}
+                  colSpan={6}
                   className="py-2 px-3.5 text-left text-[12px] font-bold text-zinc-900 bg-transparent"
                   style={{ backgroundColor: "transparent" }}
                 >
@@ -253,6 +275,7 @@ export const QuotationPageShell: React.FC<{
               <SoftwareTable
                 rows={page.tableChunk.rows}
                 isLast={page.tableChunk.isLastChunk}
+                currency={data.currency || "NONE"}
                 formattedGrandTotal={formattedGrandTotal}
                 inWordsDisplay={inWordsDisplay}
               />

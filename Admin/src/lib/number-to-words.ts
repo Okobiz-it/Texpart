@@ -1,11 +1,28 @@
 /**
- * Convert number to English Words (Bangladeshi Taka format)
+ * Convert number to English Words (supports BDT/Taka, USD/Dollars, or neutral NONE).
  */
-export function numberToWords(num: number | string | null | undefined): string {
-  if (num === null || num === undefined) return "Zero Taka Only.";
+export function numberToWords(
+  num: number | string | null | undefined,
+  currency: string = "NONE"
+): string {
+  const unit =
+    currency === "USD"
+      ? "Dollars Only."
+      : currency === "BDT"
+        ? "Taka Only."
+        : "Only.";
+
+  const singularUnit =
+    currency === "USD"
+      ? "Dollar Only."
+      : currency === "BDT"
+        ? "Taka Only."
+        : "Only.";
+
+  if (num === null || num === undefined) return `Zero ${unit}`;
   const n = Math.round(Number(num) || 0);
-  if (n === 0) return "Zero Taka Only.";
-  if (n < 0) return "Negative " + numberToWords(-n);
+  if (n === 0) return `Zero ${unit}`;
+  if (n < 0) return "Negative " + numberToWords(-n, currency);
 
   const ones = [
     "",
@@ -61,31 +78,52 @@ export function numberToWords(num: number | string | null | undefined): string {
     return s.trim();
   }
 
-  // South Asian number system format: Crore, Lakh, Thousand
   let result = "";
   let remaining = n;
 
-  const crore = Math.floor(remaining / 10000000);
-  if (crore > 0) {
-    result += convertBelowThousand(crore) + " Crore ";
-    remaining %= 10000000;
-  }
+  if (currency === "USD") {
+    // International number system: Billion, Million, Thousand
+    const billion = Math.floor(remaining / 1000000000);
+    if (billion > 0) {
+      result += convertBelowThousand(billion) + " Billion ";
+      remaining %= 1000000000;
+    }
 
-  const lakh = Math.floor(remaining / 100000);
-  if (lakh > 0) {
-    result += convertBelowThousand(lakh) + " Lakh ";
-    remaining %= 100000;
-  }
+    const million = Math.floor(remaining / 1000000);
+    if (million > 0) {
+      result += convertBelowThousand(million) + " Million ";
+      remaining %= 1000000;
+    }
 
-  const thousand = Math.floor(remaining / 1000);
-  if (thousand > 0) {
-    result += convertBelowThousand(thousand) + " Thousand ";
-    remaining %= 1000;
+    const thousand = Math.floor(remaining / 1000);
+    if (thousand > 0) {
+      result += convertBelowThousand(thousand) + " Thousand ";
+      remaining %= 1000;
+    }
+  } else {
+    // South Asian number system: Crore, Lakh, Thousand
+    const crore = Math.floor(remaining / 10000000);
+    if (crore > 0) {
+      result += convertBelowThousand(crore) + " Crore ";
+      remaining %= 10000000;
+    }
+
+    const lakh = Math.floor(remaining / 100000);
+    if (lakh > 0) {
+      result += convertBelowThousand(lakh) + " Lakh ";
+      remaining %= 100000;
+    }
+
+    const thousand = Math.floor(remaining / 1000);
+    if (thousand > 0) {
+      result += convertBelowThousand(thousand) + " Thousand ";
+      remaining %= 1000;
+    }
   }
 
   if (remaining > 0) {
     result += convertBelowThousand(remaining) + " ";
   }
 
-  return result.trim() + " Taka Only.";
+  return `${result.trim()} ${n === 1 ? singularUnit : unit}`;
 }
